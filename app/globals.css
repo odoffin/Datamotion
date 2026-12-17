@@ -84,14 +84,6 @@ body {
 }
 .shake-a { animation: shake-a 0.45s ease-in-out; }
 
-/* Notebook paper: ruled lines every 32px, text sitting on them (line-height 32px).
-   --ruled-offset nudges the lines to the text's baseline. */
-.ruled {
-  line-height: 32px;
-  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--rule) 31px, var(--rule) 32px);
-  background-position: 0 var(--ruled-offset, 0px);
-}
-
 /* Watch it run: rows new to a step fade in; rows that stay slide to their new place (FLIP, in script). */
 @keyframes step-row-in {
   from { opacity: 0; transform: translateY(6px); }
@@ -112,19 +104,8 @@ body {
   border-radius: 1.75rem;
 }
 
-
-
-.ledger-line { transition: opacity 0.6s ease, transform 0.6s ease; }
-.ledger-line[data-verdict="dropped"] { opacity: 0.55; transform: translateX(8px); }
-.ledger-line[data-verdict="dropped"] .ledger-struck {
-  text-decoration: line-through;
-  text-decoration-color: var(--pen);
-  text-decoration-thickness: 2px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .rise, .shake-a, .shake-b, .step-row-in { animation: none; }
-  .ledger-line { transition: none; }
 }
 
 /* ------------------------------------------------------------------------

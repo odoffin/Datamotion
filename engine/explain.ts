@@ -853,7 +853,7 @@ function explainStatement(sql: string): ExplainStep {
   const cond = (at: number) => conditionPhrase(ctx, ts.slice(at + 1));
 
   if (w(0) === "explain") {
-    return step("Ask DuckDB how it would run the query that follows, without running it. Your result shows its plan instead of rows.");
+    return step("Ask DuckDB how it would run the query that follows, without running it. The result shows its plan instead of rows.");
   }
   if (w(0) === "create") {
     const kindAt = ts.findIndex((t) => ["table", "view", "index"].includes(t.text.toLowerCase()));

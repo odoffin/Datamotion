@@ -262,7 +262,7 @@ export function diagnose(sql: string, error: SqlError, opts: LocateOptions = {})
       : `The symbol ${quote(tok)} should be "${want}".`;
     hint = kw
       ? "Check the spelling letter by letter."
-      : "Change it to match the table and column names beside the slip, then run again.";
+      : "Change it to match the table and column names under the slip, then run again.";
   } else if (note.endsWith(" next")) {
     message = `The query stops early. It needs "${note.slice(9, -5)}" next.`;
     hint = "Every comparison needs a value on both sides.";
@@ -274,13 +274,13 @@ export function diagnose(sql: string, error: SqlError, opts: LocateOptions = {})
     hint = "Delete it and run again.";
   } else if (missingCol) {
     message = `There is no column called ${missingCol}.${cand ? ` Did you mean ${cand}?` : ""}`;
-    hint = "Use one of the column names listed beside the slip.";
+    hint = "Use one of the column names listed under the slip.";
   } else if (missingTable) {
     const tables = opts.tables ?? [];
     message = `There is no table called ${missingTable}.${cand ? ` Did you mean ${cand}?` : ""}`;
     hint = tables.length
       ? `The tables that exist are ${listWords(tables)}.`
-      : "Use the table name shown beside the slip.";
+      : "Use the table name shown under the slip.";
   } else if (index >= tokens.length) {
     message = "The query stops before it is finished.";
     hint = COMPARE_HINT;

@@ -325,8 +325,6 @@ interface StepThroughProps {
   sql: string;
   /** What to say before there is a run to show. */
   empty: string;
-  /** The lesson's table before anything ran. */
-  preview: { name: string; columns: string[]; rows: unknown[][] } | null;
   /** Each change starts the walk from the first step again (a new run, or "Show me once more"). */
   replay: number;
   reducedMotion: boolean;
@@ -338,7 +336,7 @@ interface StepThroughProps {
  * (or press Play) and the table shows what that line does: the rows WHERE
  * keeps and drops, the columns it reads, the order ORDER BY puts rows in.
  */
-export function StepThrough({ explained, sql, empty, preview, replay, reducedMotion }: StepThroughProps) {
+export function StepThrough({ explained, sql, empty, replay, reducedMotion }: StepThroughProps) {
   const [state, setState] = useState({ key: "", step: 0, playing: false });
   const steps = explained?.explanation.steps ?? [];
   const runKey = `${explained?.sql ?? ""}#${replay}`;
@@ -364,36 +362,9 @@ export function StepThrough({ explained, sql, empty, preview, replay, reducedMot
 
   if (!explained || steps.length === 0) {
     return (
-      <div>
-        <p className="border-b border-rule px-5 py-3 text-[15px] leading-relaxed text-muted">{explained ? "This query is more than Watch it run can follow yet. Your result shows what it returned." : empty}</p>
-        {preview && preview.rows.length > 0 && (
-          <div data-lenis-prevent className="max-h-[min(22rem,45svh)] overflow-auto">
-            <table className="w-full border-collapse font-mono text-sm">
-              <caption className="px-5 py-2 text-left font-sans text-sm text-muted">The {preview.name} table, before your query runs</caption>
-              <thead className="sticky top-0 bg-sheet">
-                <tr>
-                  {preview.columns.map((c) => (
-                    <th key={c} scope="col" className="border-b-2 border-ink px-3 py-2 text-left font-medium text-muted">
-                      {c}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {preview.rows.map((row, r) => (
-                  <tr key={r} className="border-b border-rule">
-                    {row.map((cell, c) => (
-                      <td key={c} className="whitespace-pre px-3 py-1.5 tabular-nums">
-                        {formatCell(cell)}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      <p className="px-5 py-3 text-[15px] leading-relaxed text-muted">
+        {explained ? "This query is more than Watch it run can follow yet. The result shows what it returned." : empty}
+      </p>
     );
   }
 

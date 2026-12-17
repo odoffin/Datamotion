@@ -96,7 +96,7 @@ export function ChapterMap() {
       </p>
 
       <div className="mt-4 max-w-[720px]">
-        <Disclosure openLabel="What the status words mean" closeLabel="Hide the status words">
+        <Disclosure label="What the status words mean">
           <dl className="space-y-2.5">
             {LEGEND.map(({ status, meaning }) => (
               <div key={status}>

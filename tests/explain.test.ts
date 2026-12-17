@@ -1,8 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { shop } from "@/content/datasets/shop";
 import { lessonOrder, lessons } from "@/content/lessons";
-import { inWrittenOrder, puzzleLines, splitClauses } from "@/engine/clauses";
-import { explainBack } from "@/engine/explain-back";
+import { splitClauses } from "@/engine/clauses";
 import { explainSql, type Explanation, type MatchFigure, type VerdictFigure } from "@/engine/explain";
 import type { QueryRunner } from "@/engine/query-runner";
 import { createNodeRunner } from "./node-runner";
@@ -146,27 +145,6 @@ describe("explainSql", () => {
   });
 });
 
-describe("puzzleLines and inWrittenOrder", () => {
-  it("cuts a query into clause lines, and changes of data too", () => {
-    expect(puzzleLines("SELECT * FROM orders WHERE amount > 50")).toEqual(["SELECT *", "FROM orders", "WHERE amount > 50"]);
-    expect(puzzleLines("UPDATE products SET price = 30 WHERE id = 5")).toEqual(["UPDATE products", "SET price = 30", "WHERE id = 5"]);
-    expect(puzzleLines("DELETE FROM orders WHERE amount < 10")).toBeNull();
-    expect(puzzleLines("SELECT * FROM products")).toBeNull();
-  });
-
-  it("accepts the written order, and joins swapped only when each names tables already there", () => {
-    const lines = puzzleLines(
-      "SELECT o.id FROM orders o JOIN customers c ON o.customer_id = c.id JOIN products p ON o.product_id = p.id",
-    )!;
-    expect(lines).toHaveLength(4);
-    expect(inWrittenOrder(lines, [0, 1, 2, 3])).toBe(true);
-    expect(inWrittenOrder(lines, [0, 1, 3, 2])).toBe(true);
-    expect(inWrittenOrder(lines, [1, 0, 2, 3])).toBe(false);
-    const chained = puzzleLines("SELECT 1 FROM a JOIN b ON a.id = b.a_id JOIN c ON b.id = c.b_id")!;
-    expect(inWrittenOrder(chained, [0, 1, 3, 2])).toBe(false);
-  });
-});
-
 describe("step tables and dragging", () => {
   const fill = (parts: string[], values: number[]) => parts.reduce((t, p, i) => t + p + (i < values.length ? values[i] : ""), "");
 
@@ -207,44 +185,6 @@ describe("step tables and dragging", () => {
 
   it("does not offer a slider for text tests", async () => {
     expect(step(await read("SELECT * FROM customers WHERE city = 'Lagos'"), "WHERE").tweak).toBeUndefined();
-  });
-});
-
-describe("explainBack", () => {
-  it("asks something about every lesson, with three different endings and one right answer", async () => {
-    for (const id of lessonOrder) {
-      const l = lessons[id]!;
-      const q = explainBack(l.goal.referenceSql, id, l.sandbox ? null : await runner.run(l.goal.referenceSql));
-      expect(q, id).not.toBeNull();
-      expect(new Set(q!.options).size, id).toBe(3);
-      expect(q!.answer, id).toBeGreaterThanOrEqual(0);
-      expect(q!.why.length, id).toBeGreaterThan(10);
-    }
-  });
-
-  it("builds near misses from the learner's own test", () => {
-    const q = explainBack("SELECT * FROM orders WHERE amount > 50", "filter")!;
-    expect(q.prompt).toBe("Your query keeps a row only if");
-    expect(q.options[q.answer]).toBe("amount is more than 50");
-    expect([...q.options].sort()).toEqual(["amount is at least 50", "amount is less than 50", "amount is more than 50"]);
-  });
-
-  it("tests the boundary of a CASE label", () => {
-    const q = explainBack("SELECT id, CASE WHEN amount > 100 THEN 'large' ELSE 'small' END AS size FROM orders", "case")!;
-    expect(q.prompt).toBe("A row whose amount is exactly 100 gets the label");
-    expect(q.options[q.answer]).toBe("'small'");
-  });
-
-  it("knows what each join keeps", () => {
-    const inner = explainBack("SELECT * FROM orders JOIN customers ON orders.customer_id = customers.id", "x")!;
-    expect(inner.options[inner.answer]).toBe("is left out of the result");
-    const left = explainBack("SELECT * FROM products LEFT JOIN reviews ON reviews.product_id = products.id", "x")!;
-    expect(left.options[left.answer]).toBe("stays, with NULL in the reviews columns");
-  });
-
-  it("shuffles the same way for the same lesson, and never throws", () => {
-    expect(explainBack("SELECT * FROM orders WHERE amount > 50", "a")).toEqual(explainBack("SELECT * FROM orders WHERE amount > 50", "a"));
-    for (const sql of ["", "SELECT (", "WHERE", "SELECT * FORM orders"]) expect(() => explainBack(sql, "x")).not.toThrow();
   });
 });
 

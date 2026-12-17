@@ -4,11 +4,10 @@ import { datasetIdentifiers } from "@/content/datasets/types";
 import type { LessonDefinition } from "@/content/lessons/types";
 import { checkAnswer, diagnose, parseCheck, runtimeError, type CheckReason, type Diagnosis } from "@/engine/check";
 import { lex } from "@/engine/lex";
-import type { QueryRunner } from "@/engine/query-runner";
 import { explainSql, type Explanation } from "@/engine/explain";
 import { formatSql } from "@/engine/format";
 import { checkSandboxAnswer } from "@/engine/sandbox";
-import { asIdle, buildLearnerScene, CHANGED_LABEL, checkerOffScene, idleScene, tableScene, type FilterScene } from "@/engine/scenes/filter";
+import { idleScene, tableScene, type FilterScene } from "@/engine/scenes/filter";
 import { quoteIdent } from "@/engine/sql";
 import { friendlyError } from "@/engine/sql-guard";
 import { checkerRunner, engineRunner, loadDataset, prepareChecker, readOnlyRunner, sandboxExec, type RunQueryResult } from "@/lib/engine/db";
@@ -47,13 +46,11 @@ interface LessonState {
   answerShown: boolean;
   /** Set on approval: mastered, or revealed if the answer had been shown. */
   completion: Completion | null;
-  /** The ledger: built from the learner's own last query once one has run. */
-  scene: FilterScene | null;
-  /** The table before anything ran (also the base for the checker-off view). */
+  /** The lesson's table before anything ran, shown under the slip until the first result. */
   idle: FilterScene | null;
   /** The learner's own rows from DuckDB, whenever their query ran. */
   result: RunQueryResult | null;
-  /** "Read it": the last query that ran, read back in run order. */
+  /** Watch it run: the last query that ran, read back in run order. */
   explained: { sql: string; explanation: Explanation } | null;
   open: (lesson: LessonDefinition) => Promise<void>;
   setSql: (sql: string) => void;
@@ -63,15 +60,6 @@ interface LessonState {
   showAnswer: () => void;
   /** Do it again: the starter slip back, the verdicts cleared. The lesson stays done. */
   redo: () => void;
-}
-
-function sceneOptions(lesson: LessonDefinition, parser: QueryRunner) {
-  return {
-    parser,
-    runner: engineRunner,
-    tables: datasets[lesson.datasetId].tables.map((t) => t.name),
-    fallbackTable: lesson.table,
-  };
 }
 
 /** Names the lesson itself uses (tables it creates, aliases), so the red pen never mistakes them for typos. */
@@ -122,7 +110,6 @@ export const useLesson = create<LessonState>()((set, get) => {
     hintsShown: 0,
     answerShown: false,
     completion: null,
-    scene: null,
     idle: null,
     result: null,
     explained: null,
@@ -141,7 +128,6 @@ export const useLesson = create<LessonState>()((set, get) => {
           hintsShown: 0,
           answerShown: false,
           completion: null,
-          scene: null,
           idle: null,
           result: null,
           explained: null,
@@ -155,8 +141,7 @@ export const useLesson = create<LessonState>()((set, get) => {
       // Sandbox lessons check by running on a fresh copy, so they do not wait for the checker.
       if (lesson.sandbox) {
         if (!get().idle) {
-          const idle = await sandboxIdle(lesson);
-          set({ idle, scene: idle });
+          set({ idle: await sandboxIdle(lesson) });
         }
         set({ status: "ready", checkerReady: true });
         return;
@@ -168,20 +153,11 @@ export const useLesson = create<LessonState>()((set, get) => {
           set({ status: "error", fatal: friendlyError(plain.error) });
           return;
         }
-        set({ idle: plain.value, scene: plain.value });
+        set({ idle: plain.value });
       }
       set({ status: "preparing-checker" });
       const loaded = await prepareChecker();
-      set({ checkerReady: loaded.ok });
-      // With the checker, focus the idle ledger on the column the goal is about.
-      if (loaded.ok && get().scene?.mode === "idle") {
-        const fromGoal = await buildLearnerScene(lesson.goal.referenceSql, sceneOptions(lesson, loaded.runner));
-        if (fromGoal.ok) {
-          const idle = asIdle(fromGoal.value);
-          set((s) => ({ idle, scene: s.scene?.mode === "idle" ? idle : s.scene }));
-        }
-      }
-      set({ status: "ready" });
+      set({ checkerReady: loaded.ok, status: "ready" });
     },
 
     // The last verdict (and the red pen) stays until the next run; the UI marks
@@ -229,16 +205,6 @@ export const useLesson = create<LessonState>()((set, get) => {
           return fail({ kind: "diagnostic", diagnosis: diagnose(sql, error, opts) });
         }
         void readBack(lesson, sql, check.learner);
-        set({
-          scene: tableScene(
-            lesson.table,
-            sql,
-            check.learner,
-            "Your statement ran on a fresh copy of the data. This is the result afterwards.",
-            CHANGED_LABEL,
-            lesson.sandbox.focus,
-          ),
-        });
         if (!check.ok) return fail({ kind: "wrong", reason: check.reason, hint: check.hint }, check.learner);
         const outcome: Outcome = { kind: "approved" };
         const completion = completionFor(get().answerShown);
@@ -268,16 +234,7 @@ export const useLesson = create<LessonState>()((set, get) => {
         const err = runtimeError(sql, check.learner.error);
         return fail({ kind: "diagnostic", diagnosis: diagnose(sql, err, opts) });
       }
-      // The query ran: animate the learner's own query, right or wrong.
-      const idle = get().idle;
-      let scene: FilterScene | null = idle;
-      if (parser) {
-        const built = await buildLearnerScene(sql, sceneOptions(lesson, parser));
-        scene = built.ok ? built.value : idle;
-      } else if (idle) {
-        scene = checkerOffScene(idle, sql);
-      }
-      set({ scene });
+      // The query ran: read it back for Watch it run, right or wrong.
       void readBack(lesson, sql, check.learner);
 
       if (!check.ok) return fail({ kind: "wrong", reason: check.reason, hint: check.hint }, check.learner);
@@ -294,7 +251,7 @@ export const useLesson = create<LessonState>()((set, get) => {
     },
 
     redo: () => {
-      const { lesson, idle } = get();
+      const { lesson } = get();
       if (!lesson) return;
       set({
         sql: starterText(lesson),
@@ -303,7 +260,6 @@ export const useLesson = create<LessonState>()((set, get) => {
         lastRunSql: null,
         hintsShown: 0,
         answerShown: false,
-        scene: idle,
         result: null,
         explained: null,
       });

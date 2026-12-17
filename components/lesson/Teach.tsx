@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { NotebookPage } from "@/components/ledger";
+import { Disclosure } from "@/components/ledger";
 import { formatCell } from "@/components/stage/format";
 import type { LessonDefinition } from "@/content/lessons/types";
 import { formatSql } from "@/engine/format";
@@ -77,57 +77,68 @@ function ExampleTable({ result }: { result: QueryResult }) {
 const HEADING = "font-serif text-lg font-semibold";
 
 /**
- * Explained simply: the lesson's idea taught like a textbook page, in words a
- * young child could follow. An everyday picture, how it works step by step, a
- * worked example run on the real data, the usual mistake, and one line to
- * keep, written in highlighter.
+ * The lesson's words: the short explanation and one worked example run on the
+ * real data, both in view. Everything else (an everyday picture, the steps,
+ * the usual mistake, the line to remember, the long version) waits behind
+ * one "Explain more".
  */
 export function Teach({ lesson, ready, identifiers }: { lesson: LessonDefinition; ready: boolean; identifiers: readonly string[] }) {
   const t = lesson.teach;
   const result = useExample(lesson, ready);
   const sql = useMemo(() => (t ? formatSql(t.example.sql, identifiers) : ""), [t, identifiers]);
-  if (!t) return null;
   return (
-    <NotebookPage aria-labelledby="teach-title">
-      <h2 id="teach-title" className="font-serif text-2xl font-semibold">
-        Explained simply
-      </h2>
+    <div className="text-base leading-relaxed">
+      <p className="text-lg">{lesson.explanation.short}</p>
 
-      <section className="mt-4">
-        <h3 className={HEADING}>Think of it like this</h3>
-        <p className="mt-1 text-base leading-relaxed">{t.picture}</p>
-      </section>
+      {t && (
+        <section aria-labelledby="example-title" className="mt-6">
+          <h2 id="example-title" className={HEADING}>
+            Example
+          </h2>
+          <div className="mt-2 border-l-2 border-ink pl-3">
+            <SqlLine sql={sql} />
+          </div>
+          <p className="mt-2">{t.example.says}</p>
+          {result ? <ExampleTable result={result} /> : <p className="mt-2 text-sm text-muted">{ready ? "Running the example." : "The example runs once the database is ready."}</p>}
+        </section>
+      )}
 
-      <section className="mt-5">
-        <h3 className={HEADING}>How it works</h3>
-        <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 text-base leading-relaxed marker:font-mono marker:text-muted">
-          {t.steps.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="mt-5">
-        <h3 className={HEADING}>Example</h3>
-        <p className="mt-1 text-sm text-muted">On other data than your exercise, so it shows the idea without giving the answer away.</p>
-        <div className="mt-2 border-l-2 border-ink pl-3">
-          <SqlLine sql={sql} />
+      <Disclosure label="Explain more" className="mt-5">
+        <div className="space-y-5">
+          {t && (
+            <>
+              <section>
+                <h3 className={HEADING}>Think of it like this</h3>
+                <p className="mt-1">{t.picture}</p>
+              </section>
+              <section>
+                <h3 className={HEADING}>How it works</h3>
+                <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 marker:font-mono marker:text-muted">
+                  {t.steps.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ol>
+              </section>
+              <section>
+                <h3 className={HEADING}>Watch out</h3>
+                <p className="mt-1">{t.watchOut}</p>
+              </section>
+              <section>
+                <h3 className={HEADING}>Remember</h3>
+                <p className="mt-1">{t.remember}</p>
+              </section>
+            </>
+          )}
+          {lesson.explanation.long.length > 0 && (
+            <section className="space-y-3.5">
+              <h3 className={HEADING}>In more detail</h3>
+              {lesson.explanation.long.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </section>
+          )}
         </div>
-        <p className="mt-2 text-base leading-relaxed">{t.example.says}</p>
-        {result ? <ExampleTable result={result} /> : <p className="mt-2 text-sm text-muted">{ready ? "Running the example." : "The example runs once the database is ready."}</p>}
-      </section>
-
-      <section className="mt-5">
-        <h3 className={`${HEADING} text-pen`}>Watch out</h3>
-        <p className="mt-1 text-base leading-relaxed">{t.watchOut}</p>
-      </section>
-
-      <section className="mt-5">
-        <h3 className={HEADING}>Remember</h3>
-        <p className="mt-1 text-base leading-relaxed">
-          <mark className="bg-marker px-1 text-ink">{t.remember}</mark>
-        </p>
-      </section>
-    </NotebookPage>
+      </Disclosure>
+    </div>
   );
 }
