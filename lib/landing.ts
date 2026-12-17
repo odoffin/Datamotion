@@ -1,9 +1,6 @@
 import { chapters } from "@/content/chapters";
 import { datasets } from "@/content/datasets";
-import { datasetIdentifiers } from "@/content/datasets/types";
 import { getLesson, lessons } from "@/content/lessons";
-import { diagnose, type Diagnosis } from "@/engine/check";
-import { scanSteps } from "@/engine/scenes/filter";
 import { QUESTIONS } from "@/lib/placement";
 
 /**
@@ -47,14 +44,8 @@ export const demo = {
   ruleColumn: DEMO_RULE.column,
   /** The query the hero slip types: the lesson's goal. */
   sql: demoLesson.goal.referenceSql,
-  /** The query the lesson starts with, mistake included. */
-  starterSql: demoLesson.starterSql,
-  /** A different way to write the goal; it passes because results are checked, not text. */
-  alternativeSql: "SELECT * FROM orders WHERE 50 < amount",
   rows: amounts.slice(0, HERO_ROW_COUNT).map((amount, i): DemoRow => ({ position: i + 1, amount, kept: DEMO_RULE.keeps(amount) })),
   totalRows: amounts.length,
-  /** Rows the whole table keeps under the rule: the goal's row count. */
-  keptTotal: amounts.filter(DEMO_RULE.keeps).length,
 };
 
 export const keptShown = demo.rows.filter((r) => r.kept).length;
@@ -66,24 +57,6 @@ export const heroTally = `first ${demo.rows.length} of ${demo.totalRows} rows: $
 export function splitAtWhere(sql: string): [string, string] | [string] {
   const at = sql.search(/\sWHERE\s/i);
   return at < 0 ? [sql] : [sql.slice(0, at), sql.slice(at + 1)];
-}
-
-/** The lesson's own playback steps for the demo query, at its first verdict. */
-export function playbackExample(): { step: number; total: number; narration: string } {
-  const checks = amounts.map((amount, i) => ({ rid: i, keep: DEMO_RULE.keeps(amount) }));
-  // Boundary notes ("50 is not greater than 50") stay in the lesson; the example shows the verdict line.
-  const steps = scanSteps(table.name, checks, DEMO_RULE.text, () => null);
-  const index = Math.max(0, steps.findIndex((s) => s.id.startsWith("verdict-")));
-  return { step: index + 1, total: steps.length, narration: steps[index]?.narration ?? "" };
-}
-
-/** What the red pen says about the lesson's starter query (the FORM typo). */
-export function starterDiagnosis(): Diagnosis {
-  return diagnose(
-    demo.starterSql,
-    { kind: "syntax", message: "" },
-    { referenceSql: demoLesson.goal.referenceSql, identifiers: datasetIdentifiers(dataset), tables: dataset.tables.map((t) => t.name) },
-  );
 }
 
 export interface ChapterLine {

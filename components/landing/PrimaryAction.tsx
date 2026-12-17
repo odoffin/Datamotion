@@ -1,6 +1,6 @@
 "use client";
 
-import { ButtonLink, type ButtonVariant } from "@/components/ledger";
+import { ButtonLink } from "@/components/ledger";
 import { getLesson } from "@/content/lessons";
 import { useProgressHydrated } from "@/lib/hooks/use-progress-hydrated";
 import { useProgress } from "@/store/progress";
@@ -10,7 +10,6 @@ interface PrimaryActionProps {
   startId: string;
   /** "Start with Filtering" */
   startLabel: string;
-  variant?: ButtonVariant;
 }
 
 /**
@@ -18,16 +17,16 @@ interface PrimaryActionProps {
  * saved progress. Until progress has been read the button keeps its place but
  * stays hidden (see [data-pending] in globals.css), so it never flips label.
  */
-export function PrimaryAction({ startId, startLabel, variant = "solid" }: PrimaryActionProps) {
+export function PrimaryAction({ startId, startLabel }: PrimaryActionProps) {
   const hydrated = useProgressHydrated();
   const lastId = useProgress((s) => s.lastLessonId);
   const last = hydrated && lastId ? getLesson(lastId) : undefined;
   return last ? (
-    <ButtonLink href={`/lesson/${last.id}`} variant={variant}>
+    <ButtonLink href={`/lesson/${last.id}`}>
       Continue: {last.title}
     </ButtonLink>
   ) : (
-    <ButtonLink href={`/lesson/${startId}`} variant={variant} data-pending={hydrated ? undefined : ""}>
+    <ButtonLink href={`/lesson/${startId}`} data-pending={hydrated ? undefined : ""}>
       {startLabel}
     </ButtonLink>
   );

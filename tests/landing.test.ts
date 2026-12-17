@@ -1,7 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { datasets } from "@/content/datasets";
 import { getLesson } from "@/content/lessons";
-import { checkAnswer } from "@/engine/check";
 import type { QueryRunner } from "@/engine/query-runner";
 import {
   DEMO_RULE,
@@ -9,10 +8,8 @@ import {
   countWord,
   demo,
   heroTally,
-  playbackExample,
   readyLabel,
   splitAtWhere,
-  starterDiagnosis,
 } from "@/lib/landing";
 import { createNodeRunner } from "./node-runner";
 
@@ -31,12 +28,6 @@ describe("landing page demo", () => {
     const res = await runner.run(`SELECT id, ${DEMO_RULE.column} FROM ${demo.table} ORDER BY rowid`);
     const jsKept = res.rows.filter((r) => DEMO_RULE.keeps(Number(r[1]))).map((r) => Number(r[0]));
     expect(jsKept).toEqual(keptIds);
-    expect(demo.keptTotal).toBe(keptIds.length);
-  });
-
-  it("shows an alternative query that the checker approves", async () => {
-    const result = await checkAnswer(demo.alternativeSql, getLesson(demo.lessonId)!, runner);
-    expect(result.ok).toBe(true);
   });
 
   it("shows the first eight rows with their real verdicts", async () => {
@@ -44,16 +35,6 @@ describe("landing page demo", () => {
     expect(demo.rows.map((r) => r.amount)).toEqual(res.rows.map((r) => Number(r[1])));
     expect(demo.rows.map((r) => r.kept)).toEqual(res.rows.map((r) => keptIds.includes(Number(r[0]))));
     expect(heroTally).toBe(`first 8 of ${demo.totalRows} rows: ${demo.rows.filter((r) => r.kept).length} kept`);
-  });
-
-  it("uses the lesson's own playback steps and red-pen diagnosis", () => {
-    const step = playbackExample();
-    expect(step.step).toBe(3);
-    expect(step.total).toBeGreaterThan(step.step);
-    expect(step.narration).toMatch(/^Rows? .* (pass|fail)/);
-    const d = starterDiagnosis();
-    expect(d.tokens[d.index]?.text).toBe("FORM");
-    expect(d.note).toBe("expected FROM");
   });
 
   it("labels chapters from the content, never locked", () => {

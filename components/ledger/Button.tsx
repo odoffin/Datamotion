@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
 
-/** solid and line; the -inverse pair is the same two styles on an ink band. */
-export type ButtonVariant = "solid" | "line" | "solid-inverse" | "line-inverse";
+/** solid for the one primary action in a view, line for the rare second button. */
+export type ButtonVariant = "solid" | "line";
 
 // Transitions name their properties so the focus outline never fades in.
 const base =
@@ -11,16 +11,12 @@ const base =
 const variants: Record<ButtonVariant, string> = {
   solid: "bg-ink text-sheet enabled:hover:bg-ink-strong",
   line: "bg-transparent text-ink enabled:hover:bg-ink enabled:hover:text-sheet",
-  "solid-inverse": "border-sheet bg-sheet text-ink enabled:hover:bg-sheet-strong",
-  "line-inverse": "border-sheet bg-transparent text-sheet enabled:hover:bg-sheet enabled:hover:text-ink",
 };
 
 // Links have no :enabled state, so they take the hovers directly.
 const linkHover: Record<ButtonVariant, string> = {
   solid: "hover:bg-ink-strong",
   line: "hover:bg-ink hover:text-sheet",
-  "solid-inverse": "hover:bg-sheet-strong",
-  "line-inverse": "hover:bg-sheet hover:text-ink",
 };
 
 export function buttonClass(variant: ButtonVariant = "solid", extra = ""): string {

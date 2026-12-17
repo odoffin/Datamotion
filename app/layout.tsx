@@ -12,8 +12,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // The landing page's intro script sets data-intro on <html> before React hydrates.
-    <html lang="en" className={`${fontVariables} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${fontVariables} h-full antialiased`}>
       <body className="flex min-h-full flex-col overflow-x-hidden bg-paper font-sans text-ink">
         <SmoothScroll />
         {children}
