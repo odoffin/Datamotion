@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Datapen lesson in the Case File style</title>
+<!-- Mockup only. The app self-hosts these fonts with next/font; it never loads Google Fonts at runtime. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aleo:wght@400;600&family=Courier+Prime:wght@400;700&family=Homemade+Apple&family=Rokkitt:wght@700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root {
+  --desk: #CBC2B2; --desk-ink: #2A251E;
+  --paper: #ECE2C9; --card: #F6F0E1; --tab: #CDB88C;
+  --ink: #2A251E; --ink-2: #5E5444; --rule: rgba(42,37,30,.24);
+  --red: #9A2F25; --green: #2F5A34; --key: #23466B; --num: #7A4A10;
+  --head: "Rokkitt", Georgia, serif;
+  --read: "Aleo", Georgia, serif;
+  --code: "Courier Prime", "Courier New", monospace;
+  --stamp: "Special Elite", "Courier New", monospace;
+  --hand: "Homemade Apple", cursive;
+  --sheet-shadow: 0 1px 2px rgba(40,30,15,.18), 0 10px 28px -12px rgba(40,30,15,.35);
+}
+[data-theme="dark"] { --desk: #161412; --desk-ink: #ECE2C9; --sheet-shadow: 0 1px 2px rgba(0,0,0,.5), 0 14px 32px -12px rgba(0,0,0,.7); }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--desk); color: var(--desk-ink); font: 400 18px/1.55 var(--read); }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--rule); }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.desk-text :focus-visible, .top :focus-visible { outline-color: var(--desk-ink); }
+::selection { background: #D9C69B; color: var(--ink); }
+
+/* Mockup-only strip */
+.mock { max-width: 1280px; margin: 0 auto; padding: 10px 32px 0; display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.mock span { opacity: .85; margin-right: 4px; }
+.mock button { font: 600 14px var(--read); color: var(--desk-ink); background: transparent; border: 1px dashed currentColor; border-radius: 2px; padding: 6px 12px; min-height: 32px; cursor: pointer; }
+.mock button[aria-pressed="true"] { background: var(--desk-ink); color: var(--desk); border-style: solid; }
+
+/* Top bar, on the desk */
+.top { max-width: 1280px; margin: 0 auto; padding: 16px 32px 20px; display: flex; align-items: center; justify-content: space-between; }
+.brand { font: 700 28px/1 var(--head); color: var(--desk-ink); text-decoration: none; }
+.nav { display: flex; align-items: center; gap: 8px; }
+.nav a { padding: 10px 12px; font-size: 16px; color: var(--desk-ink); }
+.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; background: transparent; border: 1px solid color-mix(in srgb, var(--desk-ink) 35%, transparent); border-radius: 2px; color: var(--desk-ink); cursor: pointer; }
+.icon-btn svg { width: 20px; height: 20px; }
+
+/* Two sheets */
+main { max-width: 1280px; margin: 0 auto; padding: 0 32px 64px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: start; }
+.sheet { background: var(--paper); color: var(--ink); border-radius: 3px; box-shadow: var(--sheet-shadow); padding: 36px 40px 44px; min-width: 0; }
+
+.crumbs { font-size: 15px; color: var(--ink-2); margin: 0 0 20px; }
+.crumbs a { color: var(--ink-2); }
+h1 { font: 700 40px/1.12 var(--head); margin: 0 0 14px; letter-spacing: -.01em; text-wrap: balance; }
+h2 { font: 700 24px/1.2 var(--head); margin: 40px 0 6px; }
+.lede { margin: 0 0 24px; max-width: 62ch; }
+.task { font-weight: 600; margin: 0 0 6px; max-width: 62ch; }
+.task-note { color: var(--ink-2); margin: 0; font-size: 16px; max-width: 62ch; }
+.sub { color: var(--ink-2); font-size: 15px; margin: 0 0 8px; }
+
+/* Tables panel */
+.tbl { position: relative; margin-top: 46px; background: var(--card); border: 1px solid var(--rule); border-radius: 2px; }
+.tbl-tab { position: absolute; left: 14px; bottom: 100%; height: 30px; padding: 0 14px; display: flex; align-items: center; gap: 10px; background: var(--tab); border-radius: 5px 5px 0 0; font: 700 15px var(--code); color: var(--ink); }
+.tbl-tab small { font: 400 13px var(--read); color: var(--ink); }
+.cols { margin: 0; padding: 6px 16px 4px; display: grid; grid-template-columns: max-content max-content 1fr; font: 400 15px/1.5 var(--code); }
+.cols dt, .cols .type { padding-right: 22px !important; }
+.cols > div { display: contents; }
+.cols dt, .cols dd { margin: 0; padding: 7px 0; border-bottom: 1px dotted var(--rule); }
+.cols > div:last-child dt, .cols > div:last-child dd { border-bottom: 0; }
+.cols dt { font-weight: 700; }
+.cols .type { color: var(--ink-2); }
+.cols .link { color: var(--ink-2); }
+details.rows { border-top: 1px solid var(--rule); }
+details summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px; }
+details summary::-webkit-details-marker { display: none; }
+details summary svg { width: 14px; height: 14px; flex: none; transition: transform 120ms ease-out; }
+details[open] > summary svg { transform: rotate(90deg); }
+details.rows summary { padding: 0 16px; font-size: 15px; }
+details.rows .scroll { padding: 0 16px 12px; }
+
+/* Error marks on the tables (shown in the wrong-answer state) */
+.flagged .tbl-tab { box-shadow: inset 0 -3px 0 var(--red); }
+.flagged .pen-note { display: block; }
+.pen-note { display: none; position: absolute; right: 14px; bottom: calc(100% + 4px); font: 400 15px/1 var(--hand); color: var(--red); transform: rotate(-3deg); white-space: nowrap; }
+.state-error .link-flag { color: var(--red); text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 3px; }
+
+/* Data tables */
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font: 400 15px/1.4 var(--code); }
+th { text-align: left; font-weight: 700; padding: 8px 16px 8px 0; border-bottom: 2px solid var(--ink); white-space: nowrap; }
+td { padding: 8px 16px 8px 0; border-bottom: 1px dotted var(--rule); white-space: nowrap; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* More */
+details.more { margin-top: 36px; border-top: 1px solid var(--rule); }
+details.more summary { font: 600 17px var(--read); }
+details.more .body { padding: 4px 0 8px; }
+details.more p { max-width: 62ch; }
+.code-card { background: var(--card); border: 1px solid var(--rule); border-radius: 2px; padding: 14px 16px; overflow-x: auto; }
+
+/* Editor */
+.editor { background: var(--card); border: 1px solid var(--ink); border-radius: 2px; }
+.editor label { display: block; padding: 10px 16px 0; font-size: 14px; color: var(--ink-2); }
+pre.sql { margin: 0; padding: 10px 16px 26px; font: 400 17px/1.65 var(--code); white-space: pre; overflow-x: auto; color: var(--ink); }
+.kw { color: var(--key); font-weight: 700; }
+.pen { position: relative; display: inline-block; }
+.state-error .pen::after { content: ""; position: absolute; inset: -3px -9px -2px -9px; border: 2px solid var(--red); border-radius: 50%; transform: rotate(-3deg); pointer-events: none; }
+.pen .note { display: none; position: absolute; left: calc(100% + 18px); top: 3px; font: 400 15px/1 var(--hand); color: var(--red); white-space: nowrap; transform: rotate(-2deg); }
+.state-error .pen .note { display: block; }
+
+.controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; margin-top: 16px; }
+.btn { font: 600 17px/1 var(--read); min-height: 44px; padding: 0 24px; border-radius: 2px; border: 0; background: var(--ink); color: var(--paper); cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+.btn:hover { background: #3B342A; }
+.shortcut { font-size: 15px; color: var(--ink-2); }
+.links { margin-left: auto; display: flex; gap: 4px; }
+.links a { font-size: 16px; padding: 10px 8px; }
+
+/* Verdict */
+.verdict { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--rule); }
+.verdict h3 { margin: 0 0 6px; font: 600 19px var(--read); }
+.verdict p { margin: 0; max-width: 60ch; }
+.state-error .verdict h3 { color: var(--red); }
+/* .error-only / .solved-only are shown and hidden by the mockup script. */
+.solved-row { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.stamp { font: 400 30px/1 var(--stamp); color: var(--green); border: 3px solid var(--green); padding: 8px 16px 6px; letter-spacing: .06em; transform: rotate(-4deg); display: inline-block; }
+.state-solved .stamp { animation: stamp 180ms ease-out both; }
+@keyframes stamp { from { transform: rotate(-4deg) scale(1.15); opacity: 0; } to { transform: rotate(-4deg) scale(1); opacity: 1; } }
+.next-links { display: flex; gap: 8px; align-items: center; }
+.next-links a { font-size: 16px; padding: 10px 8px; }
+
+.result h2 { margin-top: 36px; }
+.empty { padding: 14px 0; color: var(--ink-2); font: 400 16px var(--read); }
+.watch { display: inline-block; margin-top: 14px; font-size: 16px; padding: 10px 0; }
+
+/* Desktop: the work sheet stays in view while you read the tables. */
+@media (min-width: 1024px) and (min-height: 760px) {
+  .work { position: sticky; top: 16px; }
+}
+.narrow-only { display: none; }
+@media (max-width: 1023px) {
+  main { grid-template-columns: 1fr; gap: 20px; }
+  .narrow-only { display: inline; }
+}
+@media (max-width: 600px) {
+  body { font-size: 17px; }
+  .mock, .top { padding-left: 16px; padding-right: 16px; }
+  main { padding: 0 10px 48px; }
+  .sheet { padding: 24px 18px 32px; }
+  h1 { font-size: 32px; }
+  pre.sql { font-size: 15px; }
+  .pen .note { left: auto; right: -6px; top: calc(100% + 6px); }
+  .links { margin-left: 0; }
+  .cols { font-size: 14px; }
+  .cols dt, .cols .type { padding-right: 14px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body class="state-error">
+
+<div class="mock desk-text" role="group" aria-label="Mockup controls">
+  <span>Mockup only:</span>
+  <button type="button" data-state="error" aria-pressed="true">Wrong answer</button>
+  <button type="button" data-state="solved" aria-pressed="false">Solved</button>
+</div>
+
+<header class="top">
+  <a class="brand" href="#">Datapen</a>
+  <nav class="nav" aria-label="Main">
+    <a href="#">Chapters</a>
+    <button class="icon-btn" type="button" id="theme" aria-label="Switch to dark desk">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <!-- LEFT SHEET: the brief and the tables -->
+  <section class="sheet" aria-labelledby="title">
+    <p class="crumbs"><a href="#">Chapters</a> / <a href="#">Joins</a> / Lesson 3 of 4</p>
+    <h1 id="title">Chain joins, one ON for each.</h1>
+    <p class="lede">An order points at a customer and at a product. Join both, each with its own ON, to show who bought what.</p>
+    <p class="task">List each order's id, the customer's name, the product's name and the amount, in columns id, customer, product and amount.</p>
+    <p class="task-note">One ON condition joins the wrong columns. Run it and check each one.</p>
+
+    <h2 id="tables">Tables</h2>
+    <p class="sub">Everything this lesson can use. Arrows show which column points at which table.</p>
+
+    <div class="tbl">
+      <div class="tbl-tab">orders <small>40 rows</small></div>
+      <dl class="cols">
+        <div><dt>id</dt><dd class="type">INTEGER</dd><dd class="link"></dd></div>
+        <div><dt>customer_id</dt><dd class="type">INTEGER</dd><dd class="link">→ customers.id</dd></div>
+        <div><dt>product_id</dt><dd class="type">INTEGER</dd><dd class="link"><span class="link-flag">→ products.id</span></dd></div>
+        <div><dt>amount</dt><dd class="type">DOUBLE</dd><dd class="link"></dd></div>
+        <div><dt>order_date</dt><dd class="type">DATE</dd><dd class="link"></dd></div>
+      </dl>
+      <details class="rows">
+        <summary><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>Show 5 rows</summary>
+        <div class="scroll"><table>
+          <thead><tr><th class="n">id</th><th class="n">customer_id</th><th class="n">product_id</th><th class="n">amount</th><th>order_date</th></tr></thead>
+          <tbody>
+            <tr><td class="n">1</td><td class="n">1</td><td class="n">2</td><td class="n">89.99</td><td>2026-01-03</td></tr>
+            <tr><td class="n">2</td><td class="n">3</td><td class="n">6</td><td class="n">9.5</td><td>2026-01-04</td></tr>
+            <tr><td class="n">3</td><td class="n">2</td><td class="n">9</td><td class="n">50</td><td>2026-01-06</td></tr>
+            <tr><td class="n">4</td><td class="n">5</td><td class="n">11</td><td class="n">120</td><td>2026-01-07</td></tr>
+            <tr><td class="n">5</td><td class="n">7</td><td class="n">13</td><td class="n">15</td><td>2026-01-09</td></tr>
+          </tbody>
+        </table></div>
+      </details>
+    </div>
+
+    <div class="tbl">
+      <div class="tbl-tab">customers <small>12 rows</small></div>
+      <dl class="cols">
+        <div><dt>id</dt><dd class="type">INTEGER</dd><dd class="link"></dd></div>
+        <div><dt>name</dt><dd class="type">VARCHAR</dd><dd class="link"></dd></div>
+        <div><dt>city</dt><dd class="type">VARCHAR</dd><dd class="link"></dd></div>
+      </dl>
+      <details class="rows">
+        <summary><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>Show 5 rows</summary>
+        <div class="scroll"><table>
+          <thead><tr><th class="n">id</th><th>name</th><th>city</th></tr></thead>
+          <tbody>
+            <tr><td class="n">1</td><td>Amara Okafor</td><td>Lagos</td></tr>
+            <tr><td class="n">2</td><td>Ben Carter</td><td>Manchester</td></tr>
+            <tr><td class="n">3</td><td>Chloé Martin</td><td>Lyon</td></tr>
+            <tr><td class="n">4</td><td>Diego Ramos</td><td>Madrid</td></tr>
+            <tr><td class="n">5</td><td>Emeka Nwosu</td><td>Abuja</td></tr>
+          </tbody>
+        </table></div>
+      </details>
+    </div>
+
+    <div class="tbl flag-target">
+      <div class="tbl-tab">products <small>15 rows</small></div>
+      <span class="pen-note">p.id lives here</span>
+      <dl class="cols">
+        <div><dt>id</dt><dd class="type">INTEGER</dd><dd class="link"></dd></div>
+        <div><dt>name</dt><dd class="type">VARCHAR</dd><dd class="link"></dd></div>
+        <div><dt>category</dt><dd class="type">VARCHAR</dd><dd class="link"></dd></div>
+        <div><dt>price</dt><dd class="type">DOUBLE</dd><dd class="link"></dd></div>
+      </dl>
+      <details class="rows">
+        <summary><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>Show 5 rows</summary>
+        <div class="scroll"><table>
+          <thead><tr><th class="n">id</th><th>name</th><th>category</th><th class="n">price</th></tr></thead>
+          <tbody>
+            <tr><td class="n">1</td><td>Wireless Mouse</td><td>Electronics</td><td class="n">25</td></tr>
+            <tr><td class="n">2</td><td>Mechanical Keyboard</td><td>Electronics</td><td class="n">89.99</td></tr>
+            <tr><td class="n">3</td><td>USB-C Hub</td><td>Electronics</td><td class="n">39.5</td></tr>
+            <tr><td class="n">4</td><td>Noise-Cancelling Headphones</td><td>Electronics</td><td class="n">199</td></tr>
+            <tr><td class="n">5</td><td>Desk Lamp</td><td>Home</td><td class="n">32</td></tr>
+          </tbody>
+        </table></div>
+      </details>
+    </div>
+
+    <details class="more">
+      <summary><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>Example and more</summary>
+      <div class="body">
+        <div class="code-card"><pre class="sql" style="padding:0;font-size:15px"><span class="kw">SELECT</span> r.rating, p.name, o.amount
+<span class="kw">FROM</span> reviews <span class="kw">AS</span> r
+<span class="kw">JOIN</span> products <span class="kw">AS</span> p <span class="kw">ON</span> r.product_id = p.id
+<span class="kw">JOIN</span> orders <span class="kw">AS</span> o <span class="kw">ON</span> o.product_id = p.id;</pre></div>
+        <p>Chains reviews to products, and products to their orders.</p>
+        <p>Short names save typing: FROM orders o JOIN customers c lets you write o.amount and c.name.</p>
+        <p>Check every ON against the arrows in your head: o.customer_id goes to c.id, o.product_id goes to p.id. Joining the wrong pair runs without an error and gives nonsense.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- RIGHT SHEET: the work -->
+  <section class="sheet work" aria-label="Your query">
+    <div class="editor">
+      <label for="q">Your query</label>
+      <pre class="sql" id="q" tabindex="0" aria-label="SQL query"><span class="kw">SELECT</span>
+    o.id,
+    c.name <span class="kw">AS</span> customer,
+    p.name <span class="kw">AS</span> product,
+    o.amount
+<span class="kw">FROM</span> orders <span class="kw">AS</span> o
+<span class="kw">JOIN</span> customers <span class="kw">AS</span> c
+    <span class="kw">ON</span> o.customer_id = c.id
+<span class="kw">JOIN</span> products <span class="kw">AS</span> p
+    <span class="kw">ON</span> o.product_id = <span class="pen"><span class="error-only">c.id</span><span class="solved-only" style="display:none">p.id</span><span class="note">a customer's id</span></span>;</pre>
+    </div>
+
+    <div class="controls">
+      <button class="btn" type="button">Run</button>
+      <span class="shortcut">Enter runs it. Shift + Enter adds a line.</span>
+      <span class="links"><a href="#">Hint</a><a href="#">Reset</a><a href="#">Answer</a><a class="narrow-only" href="#tables">Tables</a></span>
+    </div>
+
+    <div class="verdict error-only" role="status">
+      <h3>Not correct yet.</h3>
+      <p>Your query returned 0 rows, but the goal needs 40. Read the last ON aloud. Does a product id belong to a customer?</p>
+    </div>
+
+    <div class="verdict solved-only" role="status">
+      <div class="solved-row">
+        <span class="stamp">SOLVED</span>
+        <div class="next-links"><a class="btn" href="#">Next lesson</a><a href="#">Back to chapters</a></div>
+      </div>
+    </div>
+
+    <div class="result">
+      <h2>Result</h2>
+      <p class="sub error-only">0 rows in 5.1 ms</p>
+      <p class="sub solved-only">40 rows. It matches the goal.</p>
+      <div class="scroll"><table>
+        <thead><tr><th class="n">id</th><th>customer</th><th>product</th><th class="n">amount</th></tr></thead>
+        <tbody class="error-only" style="display:table-row-group"><tr><td colspan="4" class="empty">No rows came back. The goal needs 40.</td></tr></tbody>
+        <tbody class="solved-only" style="display:none">
+          <tr><td class="n">1</td><td>Amara Okafor</td><td>Mechanical Keyboard</td><td class="n">89.99</td></tr>
+          <tr><td class="n">2</td><td>Chloé Martin</td><td>Ceramic Mug</td><td class="n">9.5</td></tr>
+          <tr><td class="n">3</td><td>Ben Carter</td><td>Fountain Pen</td><td class="n">50</td></tr>
+          <tr><td class="n">4</td><td>Emeka Nwosu</td><td>Running Shoes</td><td class="n">120</td></tr>
+          <tr><td colspan="4" class="empty">36 more rows</td></tr>
+        </tbody>
+      </table></div>
+      <a class="watch" href="#">Watch it run step by step</a>
+    </div>
+  </section>
+</main>
+
+<script>
+// Mockup only: switch between the wrong-answer and solved states, and the desk theme.
+(function () {
+  var body = document.body;
+  var flag = document.querySelector('.flag-target');
+  function setState(s) {
+    body.className = 'state-' + s;
+    flag.classList.toggle('flagged', s === 'error');
+    document.querySelectorAll('.error-only').forEach(function (el) { el.style.display = s === 'error' ? '' : 'none'; });
+    document.querySelectorAll('.solved-only').forEach(function (el) { el.style.display = s === 'solved' ? '' : 'none'; });
+    document.querySelectorAll('.mock button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.state === s)); });
+  }
+  document.querySelectorAll('.mock button').forEach(function (b) { b.addEventListener('click', function () { setState(b.dataset.state); }); });
+  setState('error');
+  var t = document.getElementById('theme');
+  t.addEventListener('click', function () {
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+    t.setAttribute('aria-label', dark ? 'Switch to dark desk' : 'Switch to light desk');
+  });
+})();
+</script>
+</body>
+</html>

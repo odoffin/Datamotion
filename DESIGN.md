@@ -1,93 +1,226 @@
-# DESIGN.md: the Ledger (locked design system)
+# Datapen design system: Case File
 
-This file is the source of truth for how the app looks. Do not invent a new look.
-The approved screens live in `design/reference/` (Landing, Loader, Lesson, Map, Placement as `.dc.html`).
-Open them to see exact spacing, copy tone and behaviour. Port them to React/Tailwind;
-do not copy the Design Component markup literally. Where an artboard has more than "Keep it simple"
-allows (the Loader, the lesson tabs, the map's detail panel, the ink band), "Keep it simple" wins.
+Status: approved by Ade, 2026-12-20. It replaces the Ledger design. The Ledger
+notebook look is now an anti-reference: do not reuse its punch holes, margin
+line, hard offset shadow or Caveat notes.
 
-## Idea
-The app is a notebook. The learner writes on a request slip, and the database answers with real
-rows. Wrong syntax is circled in red pen. Once the query is correct, the learner moves on or tries again.
+The approved lesson mockup is `design/reference/Lesson.casefile.html` (its
+"Wrong answer" / "Solved" buttons and the moon button show each state). The
+older `.dc.html` artboards in that folder show the retired Ledger look.
 
-## Keep it simple
-Beginners see one short explanation and one task, with the data on screen. These rules keep the cuts cut:
-- Exactly one shadowed slip per page (the request slip on a lesson).
-- No punch holes or margin lines on content sheets. A sheet is plain: paper colour, a thin rule border.
-- One primary (solid) button per view; secondary actions are text links.
-- No tabs on the lesson page.
-- Each title appears once: the breadcrumb or header names the place, the headline says the idea.
-- No intro or loading animation. Pages open on their content.
-- Extra detail goes behind one disclosure, never a second panel.
-- New UI must replace something, not add to it.
+## 1. Where this comes from
 
-## Tokens (declare once in globals.css; no literal colours elsewhere)
---paper #F3EDE0   page ground
---sheet #FBF8F1   slips and ledger sheets
---ink #1D1B16     text, borders, solid buttons
---muted #625D50   secondary text (4.5:1 on paper and sheet)
---rule #D9D1BC    ruled lines
---margin #D98B83  the ledger margin line
---pen #C2362B     errors, dropped rows (tweakable accent)
---good #2B6648    kept rows, success
---key #1F4E79     SQL keywords
---num #8A5A00     SQL numbers
---marker #F4E19A  highlighter: what a step reads or keeps (Watch it run)
---marker-soft #FAF0C8  the rows a step keeps
-Radius: 2px on buttons, 0 on slips and sheets. The request slip carries the one hard shadow: 6px 6px 0 var(--ink).
-No gradients, no glow, no blur on surfaces, no dot grid, no glassmorphism.
+- **Identity:** Ade's portfolio (theadeodoffin.netlify.app, "Case File"). It
+  gives us manila paper on a desk, Rokkitt headings, typewriter type, rust-red
+  ink, stamps and folder tabs.
+- **Restraint:** the portfolio is a showcase, so it has a folder-opening
+  intro, scrambling text, grain and smooth scroll. Datapen is a tool you work
+  in and read from, so it takes the portfolio's look and none of its effects.
+- **Layout:** the SQL practice sites that work: SQLBolt, DataLemur,
+  pgexercises, sql-practice.com. One task, the tables always in view, one Run
+  button, the result straight below.
+- **Anti-slop rules:** taken from Impeccable (pbakaus), anti-ui-slop
+  (buildwithclaude/UIZZE), Taste Skill and Agensi "anti slop design". None of
+  them is installed. We copied their rules, not their code (see section 9).
 
-## Type (isolate in lib/fonts.ts so it can be swapped in one place)
-Display and headings: Fraunces (600). Code and numbers: IBM Plex Mono. Margin notes: Caveat (red pen, short, max 6 words).
-UI text: Inter for now. TODO: replace with a more distinctive face after the owner chooses from Free Faces.
-Labels are sentence case, untracked, never capitals with letter spacing. No eyebrows.
+## 2. The brief wins
 
-## Components
-- Lesson page: the breadcrumb, then one plain sheet. Left: the headline, explanation.short and one worked example (on other data than the exercise, run live on the real data, or on a thrown-away copy for lessons that change data). Everything else (an everyday picture, how it works, watch out, remember, the long version) sits behind one "Explain more". Right: the request slip, then the lesson's table until a query runs, then the result. "Tables in this lesson" (column names and types) is a closed disclosure under it. One column on phones. Teaching content lives in content/lessons/teaching.ts; tests require every lesson to have it and every example to run.
-- Request slip: bordered sheet with the hard shadow. The request, the task, the editor, one Run button with a note of the editor's keys (Enter runs, Shift + Enter adds a line), and Reset, "Show a hint" and "Show answer" as text links. "Show answer" appears after two wrong runs or once a hint is out.
-- After a correct run: "Correct." and a Next lesson button; "Back to chapters" and "Try again" are text links.
-- Diagnostic strip: tokens of the learner's query in mono. The wrong token is circled in red pen (outline, 50% radius), shakes once, and a Caveat note under it says what was expected.
-- Watch it run: one text link under the result ("Watch it run step by step") opens it inline, for queries that read data. A strip of steps in run order (label and rows left), the query one clause per block with its run-order number, and the table that step leaves: WHERE, HAVING and LIMIT mark every row kept or dropped, ORDER BY slides rows to their new place. Play walks the steps (pausable); Previous and Next, the strip and the clause blocks all jump. Spotlight: the columns a step reads (or SELECT keeps) carry the highlighter (--marker) in the table and in the query; the rows it keeps a soft wash (--marker-soft); dropped rows are crossed out and faded. A plain sentence above the table says what is highlighted. A column SELECT renames shows its new name in the header, with "was name" under it.
-- Chapters page: the title, one line of intro, the placement quiz as a text link, and every chapter with its lessons, a tick on each finished lesson. Nothing is locked.
-- Landing page: the hero with its live demo, "How a lesson works" in three lines, "Start anywhere" (the chapter list) and the footer.
-- Query layout (house style): a ; at the end of every statement, keywords in capitals, one clause per line, four-space indents, one column per line from three columns, extra AND / OR on their own lines, ON under its JOIN, AS for aliases. Starter slips, answers and examples use it; tidying is never counted as an edit.
-- Disclosure: a text link with a chevron; the content appears under it.
-- Row states are never colour alone: kept = check icon + the word kept (green); dropped = x icon + the word dropped, struck-through, dimmed.
-- Buttons: solid (ink on sheet) and line (outlined), min height 44px, visible focus ring: 2px ink, 3px offset. Text links (TextButton, TextLink): underlined text with a 44px tap target.
-- Ledger rows: column names once in a header, values only in the rows.
+This brief beats any generic "good design" default. The hard bans in
+section 7 beat this brief.
 
-## Motion
-Shake: 0.45s, translateX +-6px, alternating two keyframe names so it replays each failed run.
-Scroll: Lenis smooth scrolling (off with reduced motion; inner scroll boxes opt out with data-lenis-prevent).
-No intro, loader or page-entrance animation.
-Rows: opacity and transform only (never animate width, height, top or left). No `transition: all`.
-Watch it run: rows new to a step fade in (0.35s); rows that stay slide to their new place (FLIP, 0.45s, Web Animations). Reduced motion: no fade, no slide, and Play does not start by itself.
-Every animation has a prefers-reduced-motion fallback (no motion, state changes instantly).
+## 3. Tokens
 
-## Layout
-Desktop max width 1440 with 56px gutters. The lesson sheet has two columns (explanation | slip and data)
-from 1024px, one column below. No horizontal page scroll at 360px. Touch targets at least 44px.
+### Colour
 
-## Accessibility
-WCAG AA contrast. aria-live="polite" on narration, role="alert" on diagnostics, role="status" on success.
-Full keyboard use. Space/arrow shortcuts only on the playback bar, never global.
+The desk is the only thing that changes with the theme. The paper stays paper.
 
-## Usability heuristics
-Based on the NN/g ten usability heuristics (nngroup.com/articles/ten-usability-heuristics).
-One line each on how the app meets it. These are rules: a screen that breaks one is a bug.
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--desk` | `#CBC2B2` | `#161412` | page background (flat, no gradient, no grain) |
+| `--desk-ink` | `#2A251E` | `#ECE2C9` | text placed directly on the desk |
+| `--paper` | `#ECE2C9` | same | sheets |
+| `--card` | `#F6F0E1` | same | the editor and tables (index cards) |
+| `--tab` | `#CDB88C` | same | folder tabs (table names) |
+| `--ink` | `#2A251E` | same | text, the Run button |
+| `--ink-2` | `#5E5444` | same | secondary text, **on paper only** |
+| `--rule` | `rgba(42,37,30,.24)` | same | hairlines |
+| `--red` | `#9A2F25` | same | red pen, error stamps, the wrong word |
+| `--green` | `#2F5A34` | same | the SOLVED stamp only |
+| `--key` | `#23466B` | same | SQL keywords (carbon-copy blue) |
+| `--num` | `#7A4A10` | same | SQL numbers and strings |
 
-1. Visibility of system status: every loading or failure state is visible and in plain words (starting the database, preparing the checker, running), and the narration says what the database is doing to each row.
-2. Match between the system and the real world: the notebook speaks the learner's language (request slip, ledger, red pen, kept and dropped), never engine terms like "predicate" or "binder".
-3. User control and freedom: every animation can be paused, stepped and restarted, and Reset and Try again start over without penalty.
-4. Consistency and standards: one Ledger system everywhere (same tokens, one solid button per view, text links for the rest, row states always as icon plus word) and standard SQL with the same colours in every editor and diagnostic.
-5. Error prevention: a lesson is finished only by a correct attempt, and Try again is always available; the read-only sandbox means no query can damage the data.
-6. Recognition rather than recall: the lesson's table sits under the slip until the first run, and "Tables in this lesson" lists every column one click away.
-7. Flexibility and efficiency of use: chapters are never locked, the placement quiz is optional, and keyboard users get Enter to run and playback keys.
-8. Aesthetic and minimalist design: one idea per screen, extra detail behind one "Explain more", and no decoration that does not carry meaning (see "Keep it simple").
-9. Help users recognise, diagnose and recover from errors: every error names the problem and a fix, with the red pen circling the exact word.
-10. Help and documentation: hints nudge without giving the answer away, then the answer; the long explanation is one click away inside the lesson.
+Measured contrast on paper:
+- ink 11.8:1
+- ink-2 5.8:1
+- red 5.8:1
+- green 6.2:1
+- keywords on card 8.6:1
 
-## Never
-Invented stats, fake testimonials, emoji as icons, purple-blue gradients, cards inside cards,
-tracked-capital labels, middle-dot-joined meta strings, decorative status dots, a second shadowed
-slip, tabs on the lesson page, loading intros.
+Never put `--ink-2` on the light desk (4.2:1). Use `--desk-ink` there.
+
+### Type
+
+Every font is self-hosted through `next/font`, never loaded from Google at
+runtime (see section 9).
+
+| Role | Face | Where |
+|---|---|---|
+| Headings | Rokkitt 700 | page titles, section headings |
+| Reading text | Aleo 400 / 600 | explanations, tasks, messages |
+| Code and data | Courier Prime 400 / 700 | the editor, SQL, table names, columns, result cells |
+| Stamp | Special Elite | the SOLVED and CHECK stamps, nothing else |
+| Red-pen note | Homemade Apple | the short note under a circled word, nothing else |
+
+- **Scale (1.25):** 14, 16 (min body), 18 (body), 22, 28, 36, 44 px. Line
+  height is 1.55 for reading text and 1.15 for headings.
+- **Measure:** explanations run 60 to 70 characters wide at most.
+- **Monospace is for code and data only.** No typewriter costume on labels or
+  buttons.
+
+### Space, shape, depth
+
+- **Spacing:** a 4px base, using steps of 4, 8, 12, 16, 24, 32, 48 and 64.
+  Spacing is tight inside a group and generous between groups, with more
+  space above a heading than below it.
+- **Corners:** sheets get 3px (paper is barely rounded), cards and inputs
+  get 2px, and buttons get 2px.
+- **Depth:** declare it once, as a border or a shadow, never both.
+  - Sheets take a soft paper shadow: `0 1px 2px rgba(40,30,15,.18), 0 10px 28px -12px rgba(40,30,15,.35)`.
+  - Cards inside sheets have a 1px `--rule` border and no shadow.
+- **No hard offset shadows.**
+
+## 4. Layout rules
+
+- **One sheet per page section.** No card inside a card.
+- **One primary button per view.** On a lesson that is Run, then Next lesson
+  once solved. Everything else is a text link.
+- **Each title appears once.**
+- **Detail goes in one disclosure,** never a second panel.
+
+### Lesson page
+
+On desktop the lesson page has two sheets.
+
+**Left sheet, the brief:**
+1. A breadcrumb (`Joins / Join three tables`).
+2. The headline.
+3. Two sentences of explanation.
+4. The task, in bold Aleo.
+5. **Tables**, always open: every table the lesson can use. Each table shows:
+   - a folder tab with the table's name and its row count;
+   - its columns in Courier Prime, as name, type, and the link target for
+     foreign keys (`customer_id → customers.id`);
+   - "Show 5 rows" as a per-table disclosure.
+6. One disclosure, "Example and more", holding the example, the picture, the
+   steps, "watch out" and the long explanation.
+
+**Right sheet, the work:**
+1. The editor card, with Run, the shortcut note, and Reset, Hint and Answer
+   as text links.
+2. The red-pen diagnosis.
+3. The result.
+4. The "Watch it run step by step" link.
+
+**Under 1024px** the layout becomes one column: task, tables, editor, result.
+
+### Errors point at the tables
+
+When the red pen circles a word that names a table or a column, it also
+underlines that table's tab in red in the Tables list. The message names the
+table and what exists, for example `No column "nam" in customers. It has: id,
+name, city.`
+
+### Solved
+
+A SOLVED stamp appears in Special Elite, `--green`, rotated -4deg. It is the
+page's only authored motion: a 180ms scale from 1.15 to 1, with an ease-out.
+After it come the "Next lesson" button and the result. With reduced motion
+the stamp appears without moving.
+
+## 5. Motion
+
+- Only the stamp moves.
+- No page intro, no scroll reveals, no text scramble and no smooth-scroll
+  library.
+- Hover and focus changes are 120ms.
+- Every motion respects `prefers-reduced-motion`.
+
+## 6. Copy
+
+- Use plain words from the product: query, table, column, row, run.
+- Buttons name their action, such as "Run" or "Next lesson".
+- An error names the problem and the fix.
+- No marketing filler ("elevate", "unlock", "seamless", "supercharge").
+- No invented numbers, users, quotes or logos.
+
+## 7. Hard bans
+
+Collected from all four skills and the earlier `DESIGN.md`.
+
+**Type and fonts**
+- Inter, Roboto, Arial or system UI as the voice.
+- Monospace used as costume outside code and data.
+- Tracked all-caps eyebrows above headings.
+- Section numbers (01, 02, 03) that carry no meaning.
+
+**Colour and surfaces**
+- Gradients of any kind: purple or blue, mesh, gradient text.
+- Glass, backdrop blur, glow or blurred blobs.
+- `feTurbulence` grain, noise or grunge textures, repeating stripes and grid
+  backgrounds.
+- Hard offset shadows (`4px 4px 0` and the like).
+- A coloured side-stripe on a rounded box.
+
+**Layout and components**
+- Cards inside cards, or grids of identical icon-plus-heading cards.
+- A centred hero with a badge pill, or the hero-metric block (big number,
+  small label).
+- Modals, except to protect focus.
+- Emoji or Unicode glyphs used as icons. Icons come from one SVG set with one
+  stroke width.
+
+**Content**
+- Fake progress rings, sparklines or decorative stats.
+
+## 8. States and checks
+
+- **States:** every interactive part has default, hover, focus-visible,
+  disabled, loading, empty and error states. Focus rings are 2px in
+  `--ink`, 2px offset.
+- **Contrast:** WCAG AA. Body text 4.5:1, large text 3:1, and UI boundaries
+  3:1.
+- **Touch targets:** at least 44px high.
+- **Browser check before calling a page done:** look at it at 1440, 768 and
+  390px wide. Check for:
+  - text closer than 16px to an edge;
+  - lopsided margins;
+  - empty stretches taller than one screen;
+  - sideways scrolling;
+  - clipped or overlapping text;
+  - console errors.
+- **Slop check:** re-read section 7 against the rendered page, not the code.
+
+## 9. Security rules
+
+- **Third-party design skills:** read them as text and copy their rules. Do
+  not install them.
+  - Impeccable installs a hook that runs on every edit, downloads a binary
+    and calls home for updates.
+  - The Agensi skill sends project context to its server.
+  - The others install through npx.
+- **Fonts and assets:** keep the Content-Security-Policy at `'self'` only.
+  Fonts are self-hosted with `next/font`, and nothing is loaded from Google,
+  a CDN or another domain at runtime.
+- **DuckDB:**
+  - Keep external access off.
+  - Add `SET lock_configuration = true` after setup, so a learner's query
+    cannot change engine settings.
+  - Keep the extension mirror same-origin.
+- **No HTML from data:** no `dangerouslySetInnerHTML`. Result cells and
+  messages render as text.
+- **Dependencies:** new dependencies need Ade's OK. Run `npm audit` on every
+  change, and fix advisories without `--force`.
+- **Secrets:** none in the repo. Only the publishable Supabase key may be
+  public.
+- **Workflow:** run only the audited scripts listed in
+  `.claude/skills/AUDITED-COMMITS.txt`. Do not push without Ade's OK.
