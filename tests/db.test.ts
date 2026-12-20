@@ -27,6 +27,27 @@ describe("guardReadOnly", () => {
   });
 });
 
+describe("the locked database", () => {
+  it("cannot read files or URLs, and no statement can unlock it", async () => {
+    const runner = await createNodeRunner(shop);
+    expect((await runner.run("SELECT * FROM read_csv('/etc/hosts')")).error).toBeTruthy();
+    expect((await runner.run("SELECT * FROM read_csv('https://example.com/x.csv')")).error).toBeTruthy();
+    expect((await runner.run("SET enable_external_access = true")).error).toBeTruthy();
+    expect((await runner.run("SET lock_configuration = false")).error).toBeTruthy();
+    expect((await runner.run("RESET enable_external_access")).error).toBeTruthy();
+  });
+
+  it("still runs lessons: reads, and changes inside a transaction", async () => {
+    const runner = await createNodeRunner(shop);
+    expect((await runner.run("SELECT count(*) FROM orders")).error).toBeUndefined();
+    expect((await runner.run("BEGIN TRANSACTION")).error).toBeUndefined();
+    expect((await runner.run("CREATE TABLE notes (id INTEGER, body VARCHAR)")).error).toBeUndefined();
+    expect((await runner.run("UPDATE products SET price = price + 1 WHERE id = 1")).error).toBeUndefined();
+    expect((await runner.run("DELETE FROM reviews WHERE id = 1")).error).toBeUndefined();
+    expect((await runner.run("ROLLBACK")).error).toBeUndefined();
+  });
+});
+
 describe("shop dataset", () => {
   it("loads with stable, hidden rowids", async () => {
     const runner = await createNodeRunner(shop);

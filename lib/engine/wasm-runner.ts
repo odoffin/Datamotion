@@ -3,6 +3,7 @@ import type { Field, Table } from "apache-arrow";
 import type { CheckerHandle } from "@/engine/checker-loader";
 import { preflight } from "@/engine/preflight";
 import { normalizeValue, type QueryResult, type QueryRunner } from "@/engine/query-runner";
+import { LOCKDOWN } from "@/engine/sql";
 import assets from "./duckdb-assets.json";
 
 interface Instance {
@@ -61,14 +62,20 @@ async function bootInstance(signal?: AbortSignal): Promise<Instance> {
 
 let main: Promise<AsyncDuckDBConnection> | null = null;
 
+/** Turns off file and network access, then freezes the settings (LOCKDOWN). */
+async function lock(conn: AsyncDuckDBConnection): Promise<void> {
+  for (const statement of LOCKDOWN) await conn.query(statement);
+}
+
 /**
  * The learner's database. Locked straight away: no reading local files or URLs
- * (read_csv('https://…') etc.). Nothing here waits for the checker.
+ * (read_csv('https://…') etc.), and no SET can undo that. Nothing here waits
+ * for the checker.
  */
 function connect(): Promise<AsyncDuckDBConnection> {
   main ??= (async () => {
     const { conn } = await bootInstance();
-    await conn.query("SET enable_external_access = false");
+    await lock(conn);
     return conn;
   })();
   main.catch(() => {
@@ -93,8 +100,8 @@ export async function startWasmChecker(signal: AbortSignal): Promise<CheckerHand
   await instance.conn.query(`SET custom_extension_repository = '${repository.replaceAll("'", "''")}'`);
   await instance.conn.query("LOAD json");
   if (signal.aborted) throw new Error("Aborted.");
-  // Parsing needs no file or network access either.
-  await instance.conn.query("SET enable_external_access = false");
+  // Parsing needs no file or network access either, and no setting changes.
+  await lock(instance.conn);
   return { runner: runnerFor(() => Promise.resolve(instance.conn)) };
 }
 

@@ -43,3 +43,10 @@ function tableStatements(table: TableDef): string[] {
 export function datasetStatements(dataset: Dataset): string[] {
   return dataset.tables.flatMap(tableStatements);
 }
+
+/**
+ * Run once on every database before any learner text reaches it: no reading
+ * local files or URLs (read_csv('https://…') and the like), then freeze the
+ * settings so no later statement can turn that back on.
+ */
+export const LOCKDOWN: readonly string[] = ["SET enable_external_access = false", "SET lock_configuration = true"];
