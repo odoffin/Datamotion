@@ -30,6 +30,9 @@ const H2 = "font-head text-2xl font-bold leading-[1.2]";
  * editor, the verdict and the result. On desktop the work sheet stays in view
  * while the tables scroll; under 1024px they stack.
  */
+/** Ends a red-pen note with a full stop unless it already ends a sentence ("did you mean name?"). */
+const endSentence = (note: string) => (/[.?!]$/.test(note) ? note : `${note}.`);
+
 export function LessonView({ lesson, crumbs }: { lesson: LessonDefinition; crumbs: Crumb[] }) {
   const { sql, status, fatal, checkerReady, outcome, result, sandboxTables } = useLesson();
   const { lastRunSql, hintsShown, answerShown, completion, explained, attempt } = useLesson();
@@ -228,7 +231,7 @@ export function LessonView({ lesson, crumbs }: { lesson: LessonDefinition; crumb
                 {edited && <p className="mb-1 text-[15px] text-ink-2">From your last run. Run again to check your changes.</p>}
                 <h3 className="font-read text-[19px] font-semibold text-red">Not correct yet.</h3>
                 <p className="sr-only">
-                  The red pen circles {circled}: {diagnosis.note}.{lookAt}
+                  The red pen circles {circled}: {endSentence(diagnosis.note)}{lookAt}
                 </p>
                 <p className="mt-1.5 max-w-[60ch]">{diagnosis.message}</p>
                 {diagnosis.hint && <p className="mt-1.5 max-w-[60ch] text-base text-ink-2">{diagnosis.hint}</p>}
@@ -240,7 +243,7 @@ export function LessonView({ lesson, crumbs }: { lesson: LessonDefinition; crumb
                 <h3 className="font-read text-[19px] font-semibold text-red">Not correct yet.</h3>
                 {outcome.pen && (
                   <p className="sr-only">
-                    The red pen circles {circled}: {outcome.pen.note}.{lookAt}
+                    The red pen circles {circled}: {endSentence(outcome.pen.note)}{lookAt}
                   </p>
                 )}
                 <p className="mt-1.5 max-w-[60ch]">{outcome.hint}</p>
