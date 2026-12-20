@@ -79,13 +79,18 @@ body {
   color: var(--ink);
 }
 
-/* Focus: 2px ink, 2px offset; on the desk the ring takes the desk's ink. */
+/* Focus: 2px ink, 2px offset; on the desk the ring takes the desk's ink.
+   A heading that script focuses for screen readers (tabindex -1) is not a
+   control, so it gets no ring. */
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 .on-desk :focus-visible {
   outline-color: var(--desk-ink);
+}
+[tabindex="-1"]:focus-visible {
+  outline: none;
 }
 
 /* The SOLVED stamp: the only authored motion (DESIGN.md section 5). */
@@ -106,52 +111,14 @@ body {
 }
 .stamp-in { animation: stamp 180ms ease-out both; }
 
-/* Motion (DESIGN.md). Opacity and transform only, plus the slip's fade. */
-@keyframes rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: none; }
-}
-.rise { animation: rise 0.7s ease both; }
-
-/* Two identical shakes: alternating the name replays it on every failed run. */
-@keyframes shake-a {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-6px); }
-  40% { transform: translateX(6px); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(4px); }
-}
-@keyframes shake-b {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-6px); }
-  40% { transform: translateX(6px); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(4px); }
-}
-.shake-a { animation: shake-a 0.45s ease-in-out; }
-
 /* Watch it run: rows new to a step fade in; rows that stay slide to their new place (FLIP, in script). */
 @keyframes step-row-in {
   from { opacity: 0; transform: translateY(6px); }
 }
 .step-row-in { animation: step-row-in 0.35s ease-out both; }
-.shake-b { animation: shake-b 0.45s ease-in-out; }
-
-/* The red-pen circle round a wrong token. */
-.pen-circle {
-  color: var(--red);
-  outline: 2px solid var(--red);
-  outline-offset: 5px;
-  border-radius: 50%;
-}
-.pen-circle-box {
-  outline: 2px solid var(--red);
-  outline-offset: 5px;
-  border-radius: 1.75rem;
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .rise, .shake-a, .shake-b, .step-row-in, .stamp-in { animation: none; }
+  .step-row-in, .stamp-in { animation: none; }
 }
 
 /* The primary action waits for saved progress so it never flips from Start to

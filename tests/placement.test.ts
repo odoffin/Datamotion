@@ -67,7 +67,7 @@ describe("placement scoring", () => {
   });
 
   it("never gates: the last caveat always says every chapter is open", () => {
-    expect(recommend(all("wrong")).caveats.at(-1)).toContain("Every chapter on the map is open");
+    expect(recommend(all("wrong")).caveats.at(-1)).toContain("Every chapter is open");
   });
 
   it("chapters that looked familiar are the ones answered correctly", () => {

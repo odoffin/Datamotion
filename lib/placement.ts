@@ -42,8 +42,6 @@ export function skipRest(answers: readonly Answer[]): Answer[] {
 export interface Recommendation {
   chapter: number;
   name: string;
-  /** Red-pen note, six words at most. */
-  note: string;
   reason: string;
   /** One line naming the answers behind the suggestion. */
   why: string;
@@ -69,18 +67,14 @@ export function recommend(answers: readonly Answer[]): Recommendation {
   const chapter = firstMiss === -1 ? LAST : QUESTIONS[firstMiss]!.chapter;
   const name = chapterByNumber(chapter)?.name ?? "";
 
-  let note: string;
   let reason: string;
   if (firstMiss === -1) {
-    note = "you know your stuff";
     reason = `You answered every question correctly, so you can start with the last chapter: indexes, views, reading query plans and the capstone project.`;
   } else if (firstMiss === 0) {
-    note = "a good place to begin";
     reason = "The first question caught you out, so the best place to begin is the start. Chapter 1 covers what a database holds before any query.";
   } else {
     const before = QUESTIONS[firstMiss - 1]!.topic.toLowerCase();
     const here = QUESTIONS[firstMiss]!.topic.toLowerCase();
-    note = "right where it gets interesting";
     reason = `You were comfortable up to ${before}, and ${here} is the first place a question caught you out. Chapter ${chapter} is built for exactly that.`;
   }
 
@@ -91,7 +85,7 @@ export function recommend(answers: readonly Answer[]): Recommendation {
   const untested = chapters.map((c) => c.n).filter((n) => n < chapter && !TESTED.has(n));
   if (untested.length) {
     caveats.push(
-      `The quiz asks one question per sampled chapter, so ${untested.length === 1 ? "chapter" : "chapters"} ${listNumbers(untested)} ${untested.length === 1 ? "was" : "were"} not tested. Skim ${untested.length === 1 ? "it" : "them"} on the map before you start.`,
+      `The quiz asks one question per sampled chapter, so ${untested.length === 1 ? "chapter" : "chapters"} ${listNumbers(untested)} ${untested.length === 1 ? "was" : "were"} not tested. Skim ${untested.length === 1 ? "it" : "them"} on the chapters page before you start.`,
     );
   }
   const target = chapterByNumber(chapter);
@@ -103,8 +97,8 @@ export function recommend(answers: readonly Answer[]): Recommendation {
       }`,
     );
   }
-  caveats.push("This is a suggestion, not a gate. Every chapter on the map is open to you.");
-  return { chapter, name, note, reason, why, caveats };
+  caveats.push("This is a suggestion, not a gate. Every chapter is open to you.");
+  return { chapter, name, reason, why, caveats };
 }
 
 const MISS_WORDS: Record<Exclude<Answer, "correct">, string> = {

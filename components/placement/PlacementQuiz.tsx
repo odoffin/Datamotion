@@ -1,9 +1,8 @@
 "use client";
 
 import { Check, X } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Breadcrumb, Button, ButtonLink, LedgerSheet, pageSheetClass, PenNote } from "@/components/paper";
+import { Breadcrumb, Button, ButtonLink, LedgerSheet, pageSheetClass, TextButton, TextLink } from "@/components/paper";
 import { chapterByNumber } from "@/content/chapters";
 import { useProgressHydrated } from "@/lib/hooks/use-progress-hydrated";
 import {
@@ -94,8 +93,8 @@ export function PlacementQuiz() {
 
   if (!hydrated) {
     return (
-      <div className={`${pageSheetClass} max-w-[920px]`}>
-        <p role="status" className="text-[15px] text-ink-2">Loading the quiz.</p>
+      <div className={`${pageSheetClass} max-w-[920px] text-[17px] leading-[1.55] sm:text-lg`}>
+        <p role="status" className="text-base text-ink-2">Loading the quiz.</p>
       </div>
     );
   }
@@ -103,22 +102,20 @@ export function PlacementQuiz() {
   if (showGate && saved) {
     const prev = chapterByNumber(saved.recommended);
     return (
-      <div className={`${pageSheetClass} max-w-[920px]`}>
+      <div className={`${pageSheetClass} max-w-[920px] text-[17px] leading-[1.55] sm:text-lg`}>
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Chapters", href: "/chapters" }, { label: "Placement quiz" }]} />
         <section className="mt-8">
-          <h1 className="font-head text-[clamp(2rem,5vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.02em]">
+          <h1 className="text-balance font-head text-[36px] font-bold leading-[1.15] tracking-[-0.01em] sm:text-[44px]">
             You already have a quiz result.
           </h1>
-          <p className="mt-4 text-lg leading-relaxed">
+          <p className="mt-4 max-w-[62ch]">
             On {new Date(saved.takenAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })} it
             suggested chapter {saved.recommended}{prev ? `: ${prev.name}` : ""}. Retaking the quiz replaces that result when you
             finish.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
             <Button onClick={() => setRetakeConfirmed(true)}>Retake and replace my result</Button>
-            <ButtonLink href={`/chapters#chapter-${saved.recommended}`} variant="line">
-              Keep my result
-            </ButtonLink>
+            <TextLink href={`/chapters#chapter-${saved.recommended}`}>Keep my result</TextLink>
           </div>
         </section>
       </div>
@@ -128,28 +125,26 @@ export function PlacementQuiz() {
   if (done) return <Result answers={answers} onRestart={restart} heading={heading} />;
 
   return (
-    <div className={`${pageSheetClass} max-w-[920px]`}>
+    <div className={`${pageSheetClass} max-w-[920px] text-[17px] leading-[1.55] sm:text-lg`}>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Chapters", href: "/chapters" }, { label: "Placement quiz" }]} />
-        <Link href="/chapters" className="inline-flex min-h-11 items-center text-[15px] text-ink-2 underline hover:text-ink">
-          Skip the quiz and pick a chapter
-        </Link>
+        <TextLink href="/chapters">Skip the quiz and pick a chapter</TextLink>
       </div>
       <section className="mt-8">
-        <p className="text-[15px] text-ink-2">
+        <p className="text-base text-ink-2">
           Question {index + 1} of {QUESTIONS.length}. Answer honestly, there is no penalty.
         </p>
         <h1
           ref={heading}
           tabIndex={-1}
-          className="mt-3 font-head text-[clamp(1.75rem,4.5vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.02em] focus:outline-none"
+          className="mt-2 text-balance font-head text-[28px] font-bold leading-[1.15] sm:text-[36px]"
         >
           {q.prompt}
         </h1>
 
-        <p className="mt-4 text-[15px] text-ink-2">
-          Choose with a click, or press <kbd className="font-code text-ink">A</kbd>, <kbd className="font-code text-ink">B</kbd>,{" "}
-          <kbd className="font-code text-ink">C</kbd> or <kbd className="font-code text-ink">D</kbd>.
+        <p className="mt-4 text-base text-ink-2">
+          Choose with a click, or press <kbd className="font-read font-semibold text-ink">A</kbd>, <kbd className="font-read font-semibold text-ink">B</kbd>,{" "}
+          <kbd className="font-read font-semibold text-ink">C</kbd> or <kbd className="font-read font-semibold text-ink">D</kbd>.
         </p>
         <LedgerSheet title={q.topic} className="mt-4" aria-label="Options">
           <div role="group" aria-label="Options">
@@ -165,26 +160,26 @@ export function PlacementQuiz() {
                   aria-pressed={picked === i}
                   aria-keyshortcuts={OPTION_LETTERS[i]}
                   className={[
-                    "grid min-h-16 w-full grid-cols-[72px_minmax(0,1fr)_auto] items-center border-b border-rule py-2 text-left text-[17px] leading-snug text-ink",
+                    "grid min-h-16 w-full grid-cols-[56px_minmax(0,1fr)_auto] items-center border-b border-dotted border-rule py-2 text-left leading-snug text-ink transition-[background-color] duration-[120ms] last:border-b-0",
                     isRight ? "bg-green/10" : isWrong ? "bg-red/10" : answered ? "cursor-default" : "hover:bg-wash",
                   ].join(" ")}
                 >
-                  <span className="pl-[18px]">
-                    <kbd className="inline-flex h-7 w-7 items-center justify-center rounded-btn border border-ink bg-card font-code text-[15px] text-ink">
+                  <span className="pl-4">
+                    <kbd className="inline-flex h-7 w-7 items-center justify-center rounded-btn border border-ink bg-card font-read text-base font-semibold text-ink">
                       {OPTION_LETTERS[i]}
                     </kbd>
                   </span>
-                  <span className={`block min-w-0 break-words pl-6 pr-3 ${q.code ? "font-code text-[15px]" : ""}`}>{text}</span>
-                  <span className="min-w-[6.5rem] pr-[18px] text-right text-sm font-semibold">
+                  <span className={`block min-w-0 break-words pl-2 pr-3 ${q.code ? "font-code text-[16px]" : ""}`}>{text}</span>
+                  <span className="pr-4 text-right text-base font-semibold">
                     {isRight && (
                       <span className="inline-flex items-center gap-1.5 text-green">
-                        <Check size={16} strokeWidth={3} aria-hidden />
+                        <Check size={18} strokeWidth={2} aria-hidden />
                         correct
                       </span>
                     )}
                     {isWrong && (
                       <span className="inline-flex items-center gap-1.5 text-red">
-                        <X size={16} strokeWidth={3} aria-hidden />
+                        <X size={18} strokeWidth={2} aria-hidden />
                         not quite
                       </span>
                     )}
@@ -196,31 +191,21 @@ export function PlacementQuiz() {
         </LedgerSheet>
 
         {answered ? (
-          <div role="status" className="rise mt-6">
-            <p className="text-[17px] leading-[1.65]">{q.why}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div role="status" className="mt-6">
+            <p className="max-w-[62ch]">{q.why}</p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
               <Button onClick={next}>{index === QUESTIONS.length - 1 ? "See where to start" : "Next question"}</Button>
-              <Button variant="line" onClick={() => finish(skipRest([...answers, score(q, picked)]))}>
-                I do not know this part, skip ahead
-              </Button>
-              {index > 0 && (
-                <Button variant="line" onClick={back}>
-                  Back to question {index}
-                </Button>
-              )}
+              <TextButton onClick={() => finish(skipRest([...answers, score(q, picked)]))}>I do not know this part, skip ahead</TextButton>
+              {index > 0 && <TextButton onClick={back}>Back to question {index}</TextButton>}
             </div>
           </div>
         ) : (
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
             <Button variant="line" onClick={() => finish([...answers, "unknown"])}>
               I do not know
             </Button>
-            {index > 0 && (
-              <Button variant="line" onClick={back}>
-                Back to question {index}
-              </Button>
-            )}
-            <span className="text-sm text-ink-2">Guessing is fine, but this one tells us more.</span>
+            {index > 0 && <TextButton onClick={back}>Back to question {index}</TextButton>}
+            <span className="text-base text-ink-2">Guessing is fine, but this one tells us more.</span>
           </div>
         )}
       </section>
@@ -242,50 +227,45 @@ function Result({
   const chapter = chapterByNumber(rec.chapter);
   const firstLesson = chapter?.lessonIds[0];
   return (
-    <div className={`${pageSheetClass} max-w-[920px]`}>
+    <div className={`${pageSheetClass} max-w-[920px] text-[17px] leading-[1.55] sm:text-lg`}>
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Chapters", href: "/chapters" }, { label: "Placement result" }]} />
-      <section className="rise mt-8">
-        <p className="text-[15px] text-ink-2">Your starting point</p>
+      <section className="mt-8">
+        <p className="text-base text-ink-2">Your starting point</p>
         <h1
           ref={heading}
           tabIndex={-1}
-          className="mt-3 font-head text-[clamp(2.25rem,6vw,3.5rem)] font-semibold leading-[1.02] tracking-[-0.02em] focus:outline-none"
+          className="mt-2 text-balance font-head text-[36px] font-bold leading-[1.15] tracking-[-0.01em] sm:text-[44px]"
         >
           Start at chapter {rec.chapter}: {rec.name}.
         </h1>
-        <PenNote className="mt-4 block text-lg">{rec.note}</PenNote>
-        <p className="mt-5 text-lg leading-[1.65]">{rec.reason}</p>
-        <p className="mt-3 border-l-2 border-ink pl-4 text-base font-semibold leading-relaxed">{rec.why}</p>
-        {rec.caveats.map((c) => (
-          <p key={c} className="mt-3 text-base leading-[1.65] text-ink-2">
-            {c}
-          </p>
-        ))}
-        <div className="mt-7 flex flex-wrap gap-3">
+        <div className="max-w-[62ch]">
+          <p className="mt-4">{rec.reason}</p>
+          <p className="mt-3 font-semibold">{rec.why}</p>
+          {rec.caveats.map((c) => (
+            <p key={c} className="mt-3 text-base text-ink-2">
+              {c}
+            </p>
+          ))}
+        </div>
+        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
           {firstLesson ? (
             <ButtonLink href={`/lesson/${firstLesson}`}>Start chapter {rec.chapter}</ButtonLink>
           ) : (
-            <ButtonLink href={`/chapters#chapter-${rec.chapter}`}>See chapter {rec.chapter} on the map</ButtonLink>
+            <ButtonLink href={`/chapters#chapter-${rec.chapter}`}>See chapter {rec.chapter}</ButtonLink>
           )}
-          <ButtonLink href="/chapters" variant="line">
-            Pick any chapter instead
-          </ButtonLink>
-          {!confirming && (
-            <Button variant="line" onClick={() => setConfirming(true)}>
-              Retake the quiz
-            </Button>
-          )}
+          <TextLink href="/chapters">Pick any chapter instead</TextLink>
+          {!confirming && <TextButton onClick={() => setConfirming(true)}>Retake the quiz</TextButton>}
         </div>
         {confirming && (
-          <div role="alertdialog" aria-labelledby="retake-confirm" className="mt-4 border border-ink bg-card p-5">
+          <div role="alertdialog" aria-labelledby="retake-confirm" className="mt-4 rounded-card border border-rule bg-card p-5">
             <p id="retake-confirm" className="text-base font-semibold">
               Retaking replaces this result when you finish. Retake now?
             </p>
-            <div className="mt-4 flex flex-wrap gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
               <Button onClick={onRestart}>Retake and replace</Button>
-              <Button variant="line" onClick={() => setConfirming(false)} autoFocus>
+              <TextButton onClick={() => setConfirming(false)} autoFocus>
                 Keep this result
-              </Button>
+              </TextButton>
             </div>
           </div>
         )}
@@ -296,12 +276,12 @@ function Result({
               const a = answers[i] ?? "skipped";
               const words = ANSWER_WORDS[a];
               return (
-                <li key={q.topic} className="grid min-h-[52px] grid-cols-[72px_minmax(0,1fr)_auto] items-center border-b border-rule">
-                  <span className="pl-[18px] font-code text-[15px] text-ink-2">{i + 1}</span>
-                  <span className="min-w-0 pl-6 pr-3 text-base">{q.topic}</span>
-                  <span className={`flex items-center gap-1.5 pr-[18px] text-right text-sm font-semibold ${words.className}`}>
-                    {a === "correct" && <Check size={15} strokeWidth={3} aria-hidden />}
-                    {(a === "wrong" || a === "unknown") && <X size={15} strokeWidth={3} aria-hidden />}
+                <li key={q.topic} className="grid min-h-[52px] grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-y-1 border-b border-dotted border-rule py-2 last:border-b-0">
+                  <span className="pl-4 text-ink-2">{i + 1}.</span>
+                  <span className="min-w-0 pr-3 text-base">{q.topic}</span>
+                  <span className={`flex items-center gap-1.5 pr-4 text-right text-base font-semibold ${words.className}`}>
+                    {a === "correct" && <Check size={18} strokeWidth={2} aria-hidden />}
+                    {(a === "wrong" || a === "unknown") && <X size={18} strokeWidth={2} aria-hidden />}
                     {words.text(q.chapter)}
                   </span>
                 </li>

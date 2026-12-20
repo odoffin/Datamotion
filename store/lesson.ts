@@ -36,7 +36,7 @@ interface LessonState {
    */
   checkerReady: boolean;
   outcome: Outcome;
-  /** Counts failed runs, so the shake replays each time. */
+  /** Counts failed runs; the Answer link appears after enough of them. */
   attempt: number;
   /** The text of the last run; differs from `sql` once the learner edits. */
   lastRunSql: string | null;
