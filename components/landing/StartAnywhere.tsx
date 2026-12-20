@@ -1,40 +1,30 @@
 import Link from "next/link";
-import { ButtonLink } from "@/components/paper";
-import { capitalise, chapterCount, chapterLines, countWord, quizLength, readyLabel, readySentence, start } from "@/lib/landing";
-import { WRAP } from "./layout";
-import { PrimaryAction } from "./PrimaryAction";
+import { capitalise, chapterCount, chapterLines, countWord, quizLength, readyLabel, readySentence } from "@/lib/landing";
 
 /** Every chapter from content/chapters.ts, with what is written so far. Nothing is locked. */
 export function StartAnywhere() {
   return (
-    <section id="chapters" aria-labelledby="chapters-title" className={`${WRAP} scroll-mt-6 pb-24 pt-22`}>
-      <div className="grid items-start gap-12 min-[861px]:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] min-[861px]:gap-16">
-        <div className="flex flex-col gap-5.5">
-          <h2 id="chapters-title" className="min-w-0 font-head [overflow-wrap:break-word] text-[clamp(2rem,1.5rem+1.5vw,2.5rem)] font-bold leading-[1.1] tracking-[-0.01em]">
-            Start anywhere.
-          </h2>
-          <p className="text-lg leading-[1.65] text-ink-2">
+    <section id="chapters" aria-labelledby="chapters-title" className="mt-16 scroll-mt-6">
+      <h2 id="chapters-title" className="border-b-2 border-ink pb-2 font-head text-[28px] font-bold leading-[1.15]">
+        Start anywhere.
+      </h2>
+      <div className="mt-5 grid items-start gap-x-16 gap-y-6 min-[861px]:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+        <div className="max-w-[62ch]">
+          <p>
             {capitalise(countWord(chapterCount))} chapters run from your first SELECT to database design. Begin at chapter 1, or
             take a {countWord(quizLength)}-question quiz and jump to where you belong. Nothing is locked.
           </p>
-          <p className="text-[15px] leading-[1.6] text-ink-2">{readySentence()}</p>
-          <div className="flex flex-wrap gap-3.5 pt-1.5">
-            <PrimaryAction startId={start.lessonId} startLabel={`Start with ${start.chapterName}`} />
-            <ButtonLink href="/placement" variant="line">
-              Find my level
-            </ButtonLink>
-          </div>
+          <p className="mt-3 text-base text-ink-2">{readySentence()}</p>
         </div>
-        <ol aria-label="Chapters" className="border-b border-rule">
+        <ol aria-label="Chapters">
           {chapterLines.map((c) => (
-            <li key={c.n} className="border-t border-rule">
-              <Link
-                href={`/chapters#chapter-${c.n}`}
-                className="group grid min-h-11 grid-cols-[44px_minmax(0,1fr)_auto] items-baseline gap-3 py-3.5 text-base text-ink no-underline"
-              >
-                <span className="font-code text-[15px] text-num">{c.n}</span>
-                <span className="group-hover:underline">{c.name}</span>
-                <span className={`text-[13px] ${c.ready ? "font-semibold text-green" : "text-ink-2"}`}>{readyLabel(c.ready)}</span>
+            <li key={c.n} className="border-b border-dotted border-rule first:border-t">
+              <Link href={`/chapters#chapter-${c.n}`} className="group flex min-h-11 items-baseline gap-3 py-2.5 text-base text-ink no-underline">
+                <span className="w-7 shrink-0 text-right text-ink-2">{c.n}.</span>
+                <span className="min-w-0 flex-1 underline decoration-transparent underline-offset-[3px] transition-[text-decoration-color] duration-[120ms] group-hover:decoration-current">
+                  {c.name}
+                </span>
+                <span className="shrink-0 text-sm text-ink-2">{readyLabel(c.ready)}</span>
               </Link>
             </li>
           ))}

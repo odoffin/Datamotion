@@ -9,7 +9,6 @@ import {
   demo,
   heroTally,
   readyLabel,
-  splitAtWhere,
 } from "@/lib/landing";
 import { createNodeRunner } from "./node-runner";
 
@@ -44,9 +43,8 @@ describe("landing page demo", () => {
     expect(readyLabel(3)).toBe("3 lessons ready");
   });
 
-  it("splits a query before WHERE and spells small counts", () => {
-    expect(splitAtWhere("SELECT * FROM orders WHERE amount > 50")).toEqual(["SELECT * FROM orders", "WHERE amount > 50"]);
-    expect(splitAtWhere("SELECT * FROM orders")).toEqual(["SELECT * FROM orders"]);
+  it("lays the query out on lines like the editor, and spells small counts", () => {
+    expect(demo.sql).toBe("SELECT *\nFROM orders\nWHERE amount > 50;");
     expect(countWord(12)).toBe("twelve");
     expect(countWord(42)).toBe("42");
   });

@@ -6,7 +6,7 @@ export type ButtonVariant = "solid" | "line";
 
 // Transitions name their properties (120ms) so the focus outline never fades in.
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-btn px-6 font-read text-[17px] font-semibold leading-none no-underline transition-[color,background-color,border-color] duration-[120ms] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-btn px-6 py-2.5 text-center font-read text-[17px] font-semibold leading-tight no-underline transition-[color,background-color,border-color] duration-[120ms] disabled:cursor-not-allowed disabled:opacity-50";
 
 const variants: Record<ButtonVariant, string> = {
   solid: "bg-ink text-paper enabled:hover:bg-ink-hover",

@@ -3,8 +3,6 @@ import { ButtonLink, Header, pageSheetClass } from "@/components/paper";
 import { HeroDemo } from "@/components/landing/HeroDemo";
 import { HowALessonWorks } from "@/components/landing/HowALessonWorks";
 import { LandingFooter } from "@/components/landing/LandingChrome";
-import { CAPTION, WRAP } from "@/components/landing/layout";
-import { PenUnderline } from "@/components/landing/Pen";
 import { PrimaryAction } from "@/components/landing/PrimaryAction";
 import { StartAnywhere } from "@/components/landing/StartAnywhere";
 import { BRAND_NAME } from "@/lib/brand";
@@ -20,20 +18,20 @@ export default function Home() {
   return (
     <>
       <Header />
-      <main className={`${pageSheetClass} max-w-[1280px] flex-1`}>
-        <section className={`${WRAP} grid items-center gap-16 pb-24 pt-12 min-[861px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] min-[861px]:pt-18`}>
-          <div className="flex flex-col gap-7">
-            <h1 className="min-w-0 text-balance font-head [overflow-wrap:break-word] text-[clamp(2.6rem,1.5rem+4.5vw,4.5rem)] font-bold leading-[1.04] tracking-[-0.02em]">
-              Type the query. Watch every row get its <PenUnderline>verdict.</PenUnderline>
+      <main className={`${pageSheetClass} max-w-[1280px] flex-1 text-[17px] leading-[1.55] sm:text-lg`}>
+        <section className="grid items-center gap-x-16 gap-y-10 min-[861px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+          <div className="min-w-0">
+            <h1 className="text-balance font-head text-[36px] font-bold leading-[1.15] tracking-[-0.01em] sm:text-[44px]">
+              Type the query. Watch every row get its verdict.
             </h1>
-            <p className="max-w-[34em] text-[19px] leading-[1.6] text-ink-2">{PITCH}</p>
-            <div className="flex flex-wrap gap-3.5">
+            <p className="mt-4 max-w-[46ch]">{PITCH}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
               <PrimaryAction startId={start.lessonId} startLabel={startLabel} />
               <ButtonLink href="/placement" variant="line">
                 Find my level
               </ButtonLink>
             </div>
-            <p className={`${CAPTION} max-w-[32em]`}>Runs in your browser on a real DuckDB database. No account, nothing to install.</p>
+            <p className="mt-4 max-w-[46ch] text-sm text-ink-2">Runs in your browser on a real DuckDB database. No account, nothing to install.</p>
           </div>
           <HeroDemo />
         </section>
