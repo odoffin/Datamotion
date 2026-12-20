@@ -1,4 +1,5 @@
 import { align, keywordTypo, lex, normToken, type AlignOp, type Alignment, type Token } from "./lex";
+import { pointAtTable, type TableShape } from "./point";
 import type { QueryResult, QueryRunner } from "./query-runner";
 import { friendlyError, guardReadOnly } from "./sql-guard";
 
@@ -116,6 +117,8 @@ export interface LocateOptions {
   identifiers?: readonly string[];
   /** Tables that exist, listed when the learner names one that does not. */
   tables?: readonly string[];
+  /** Every table's columns, so an unknown name can be pinned to the table it belongs to. */
+  schema?: readonly TableShape[];
 }
 
 /**
@@ -211,6 +214,8 @@ export interface Diagnosis {
   message: string;
   /** What to do about it. Every diagnosis names a fix. */
   hint: string;
+  /** The table to look at: its tab in the Tables list is underlined in red. */
+  table?: string;
 }
 
 function quote(t: Token | undefined): string {
@@ -240,6 +245,19 @@ export function diagnose(sql: string, error: SqlError, opts: LocateOptions = {})
   }
   if (error.kind === "blocked") {
     return { tokens, index: -1, note: "one SELECT only", message: error.message, hint: "Keep a single query that starts with SELECT and delete the rest." };
+  }
+  // An unknown table or column: circle the name and point at the table it belongs to.
+  const pointer = opts.schema && !lex(sql).some((t) => t.unterminated) ? pointAtTable(sql, error, opts.schema) : null;
+  if (pointer) {
+    const exact = expectedHint(sql, opts.referenceSql, pointer.index, error, opts.identifiers);
+    return {
+      tokens: lex(sql),
+      index: pointer.index,
+      note: exact.startsWith("expected ") ? exact : pointer.note,
+      message: pointer.message,
+      hint: pointer.hint,
+      table: pointer.table,
+    };
   }
   const index = locateErrorToken(sql, error, opts);
   const note = expectedHint(sql, opts.referenceSql, index, error, opts.identifiers);

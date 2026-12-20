@@ -2,16 +2,8 @@
 
 import { ChevronRight } from "lucide-react";
 import { DataTable } from "@/components/ResultTable";
+import type { TableFlag } from "@/engine/point";
 import type { LessonTable } from "@/lib/lesson-tables";
-
-/** Marks the Tables list draws after a wrong run: a red line under one tab, a pen note on it, a link in red. */
-export interface TableFlag {
-  table: string;
-  /** A few words in red pen above the tab, e.g. "p.id lives here". */
-  note?: string;
-  /** "orders.product_id": its arrow is underlined in red. */
-  link?: string;
-}
 
 function TableCard({ table, flag }: { table: LessonTable; flag?: TableFlag }) {
   const flagged = flag?.table === table.name;

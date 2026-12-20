@@ -8,6 +8,7 @@ import { chapterOfLesson } from "@/content/chapters";
 import { getLesson } from "@/content/lessons";
 import type { LessonDefinition } from "@/content/lessons/types";
 import { formatSql, sameQuery } from "@/engine/format";
+import type { TableFlag } from "@/engine/point";
 import { prefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import { canShowAnswer, resultVerdict } from "@/lib/lesson-status";
 import { datasetTables } from "@/lib/lesson-tables";
@@ -52,23 +53,30 @@ export function LessonView({ lesson, crumbs }: { lesson: LessonDefinition; crumb
   const chapter = chapterOfLesson(lesson.id);
   const chaptersHref = chapter ? `/chapters#chapter-${chapter.n}` : "/chapters";
 
-  // The red pen from the last run: a circle in the editor and a note at the end of the line.
+  // The red pen from the last run: a circle in the editor and a note at the end of the line,
+  // and on the Tables list a red line under the tab of the table to look at.
   const diagnosis = outcome.kind === "diagnostic" ? outcome.diagnosis : null;
+  const wrongPen = outcome.kind === "wrong" ? outcome.pen : undefined;
   const wholeQuery = diagnosis !== null && diagnosis.index < 0;
   const pen = useMemo<PenMark | null>(() => {
+    if (wrongPen) return { from: wrongPen.start, to: wrongPen.end, note: wrongPen.note };
     if (!diagnosis || diagnosis.index < 0) return null;
     const tok = diagnosis.tokens[diagnosis.index];
     if (tok) return { from: tok.start, to: tok.end, note: diagnosis.note };
     const end = diagnosis.tokens[diagnosis.tokens.length - 1]?.end ?? 0;
     return { from: end, to: end, note: diagnosis.note };
-  }, [diagnosis]);
-  const circled = !diagnosis
-    ? ""
-    : diagnosis.index < 0
-      ? "the whole query"
-      : diagnosis.index >= diagnosis.tokens.length
-        ? "the end of the query"
-        : `"${diagnosis.tokens[diagnosis.index]?.text ?? ""}"`;
+  }, [diagnosis, wrongPen]);
+  const flag: TableFlag | undefined = outcome.kind === "wrong" ? outcome.flag : diagnosis?.table ? { table: diagnosis.table } : undefined;
+  const circled = wrongPen
+    ? `"${lastRunSql?.slice(wrongPen.start, wrongPen.end) ?? ""}"`
+    : !diagnosis
+      ? ""
+      : diagnosis.index < 0
+        ? "the whole query"
+        : diagnosis.index >= diagnosis.tokens.length
+          ? "the end of the query"
+          : `"${diagnosis.tokens[diagnosis.index]?.text ?? ""}"`;
+  const lookAt = flag ? ` Look at the ${flag.table} table.` : "";
 
   useEffect(() => {
     void open(lesson);
@@ -124,7 +132,7 @@ export function LessonView({ lesson, crumbs }: { lesson: LessonDefinition; crumb
         <p className="mt-1.5 text-[15px] text-ink-2">
           Everything this lesson can use.{tables.some((t) => t.columns.some((c) => c.references)) ? " Arrows show which column points at which table." : ""}
         </p>
-        <TablesList tables={tables} loading={!!lesson.sandbox && !sandboxTables && status !== "error"} />
+        <TablesList tables={tables} flag={flag} loading={!!lesson.sandbox && !sandboxTables && status !== "error"} />
 
         <ExampleAndMore lesson={lesson} ready={status !== "booting" && !fatal} identifiers={identifiers} />
       </section>
@@ -220,7 +228,7 @@ export function LessonView({ lesson, crumbs }: { lesson: LessonDefinition; crumb
                 {edited && <p className="mb-1 text-[15px] text-ink-2">From your last run. Run again to check your changes.</p>}
                 <h3 className="font-read text-[19px] font-semibold text-red">Not correct yet.</h3>
                 <p className="sr-only">
-                  The red pen circles {circled}: {diagnosis.note}.
+                  The red pen circles {circled}: {diagnosis.note}.{lookAt}
                 </p>
                 <p className="mt-1.5 max-w-[60ch]">{diagnosis.message}</p>
                 {diagnosis.hint && <p className="mt-1.5 max-w-[60ch] text-base text-ink-2">{diagnosis.hint}</p>}
@@ -230,6 +238,11 @@ export function LessonView({ lesson, crumbs }: { lesson: LessonDefinition; crumb
               <div role="alert">
                 {edited && <p className="mb-1 text-[15px] text-ink-2">From your last run. Run again to check your changes.</p>}
                 <h3 className="font-read text-[19px] font-semibold text-red">Not correct yet.</h3>
+                {outcome.pen && (
+                  <p className="sr-only">
+                    The red pen circles {circled}: {outcome.pen.note}.{lookAt}
+                  </p>
+                )}
                 <p className="mt-1.5 max-w-[60ch]">{outcome.hint}</p>
               </div>
             )}

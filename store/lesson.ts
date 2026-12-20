@@ -6,6 +6,7 @@ import { checkAnswer, diagnose, parseCheck, runtimeError, type CheckReason, type
 import { lex } from "@/engine/lex";
 import { explainSql, type Explanation } from "@/engine/explain";
 import { formatSql } from "@/engine/format";
+import { findWrongOperand, type TableFlag, type TableShape } from "@/engine/point";
 import { checkSandboxAnswer } from "@/engine/sandbox";
 import { checkerRunner, engineRunner, loadDataset, prepareChecker, readOnlyRunner, sandboxExec, type RunQueryResult } from "@/lib/engine/db";
 import { completionFor, nextHintCount, type Completion } from "@/lib/lesson-status";
@@ -17,7 +18,8 @@ export type Status = "booting" | "preparing-checker" | "ready" | "running" | "er
 export type Outcome =
   | { kind: "idle" }
   | { kind: "diagnostic"; diagnosis: Diagnosis }
-  | { kind: "wrong"; reason: CheckReason; hint: string }
+  /** The query ran but the rows are wrong. `pen` circles the one operand that differs from the answer, when there is one. */
+  | { kind: "wrong"; reason: CheckReason; hint: string; pen?: { start: number; end: number; note: string }; flag?: TableFlag }
   | { kind: "approved" }
   /** Our side failed (e.g. the checker could not run), not the learner's query. */
   | { kind: "system"; message: string };
@@ -64,6 +66,13 @@ interface LessonState {
 export function lessonIdentifiers(lesson: LessonDefinition): string[] {
   const own = lex(lesson.goal.referenceSql).filter((t) => t.kind === "word").map((t) => t.text);
   return [...datasetIdentifiers(datasets[lesson.datasetId]), ...own];
+}
+
+/** Every table the checker can point at: the dataset's, plus any a sandbox lesson's setup makes. */
+function lessonSchema(lesson: LessonDefinition, sandbox: LessonTable[] | null): TableShape[] {
+  const known = datasets[lesson.datasetId].tables;
+  const extra = (sandbox ?? []).filter((t) => !t.created && !known.some((k) => k.name === t.name));
+  return [...known, ...extra];
 }
 
 /** The editor starts in the house style: one clause per line, keywords in capitals. */
@@ -165,10 +174,17 @@ export const useLesson = create<LessonState>()((set, get) => {
       if (!lesson || status !== "ready") return get().outcome;
       set({ status: "running", lastRunSql: sql });
       whenProgressReady((p) => p.recordAttempt(lesson.id));
+      const schema = lessonSchema(lesson, get().sandboxTables);
       const opts = {
         referenceSql: lesson.goal.referenceSql,
         identifiers: lessonIdentifiers(lesson),
         tables: datasets[lesson.datasetId].tables.map((t) => t.name),
+        schema,
+      };
+      // Wrong rows: circle the operand that differs from the answer, if exactly one does.
+      const wrong = (reason: CheckReason, hint: string): Outcome => {
+        const op = findWrongOperand(sql, lesson.goal.referenceSql, schema);
+        return op ? { kind: "wrong", reason, hint, pen: { start: op.start, end: op.end, note: op.note }, ...(op.flag ? { flag: op.flag } : {}) } : { kind: "wrong", reason, hint };
       };
       const fail = (outcome: Outcome, result: RunQueryResult | null = null): Outcome => {
         set((s) => ({ status: "ready", outcome, result, attempt: s.attempt + 1 }));
@@ -185,7 +201,7 @@ export const useLesson = create<LessonState>()((set, get) => {
           return fail({ kind: "diagnostic", diagnosis: diagnose(sql, error, opts) });
         }
         void readBack(lesson, sql, check.learner);
-        if (!check.ok) return fail({ kind: "wrong", reason: check.reason, hint: check.hint }, check.learner);
+        if (!check.ok) return fail(wrong(check.reason, check.hint), check.learner);
         const outcome: Outcome = { kind: "approved" };
         const completion = completionFor(get().answerShown);
         set({ status: "ready", outcome, result: check.learner, completion });
@@ -217,7 +233,7 @@ export const useLesson = create<LessonState>()((set, get) => {
       // The query ran: read it back for Watch it run, right or wrong.
       void readBack(lesson, sql, check.learner);
 
-      if (!check.ok) return fail({ kind: "wrong", reason: check.reason, hint: check.hint }, check.learner);
+      if (!check.ok) return fail(wrong(check.reason, check.hint), check.learner);
 
       const outcome: Outcome = { kind: "approved" };
       const completion = completionFor(get().answerShown);
