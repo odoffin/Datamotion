@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Disclosure } from "@/components/ledger";
+import { Disclosure } from "@/components/paper";
 import { formatCell } from "@/components/stage/format";
 import type { LessonDefinition } from "@/content/lessons/types";
 import { formatSql } from "@/engine/format";
@@ -38,16 +38,16 @@ function useExample(lesson: LessonDefinition, ready: boolean): QueryResult | nul
 }
 
 function ExampleTable({ result }: { result: QueryResult }) {
-  if (result.error) return <p className="mt-2 text-sm text-muted">The example could not run here.</p>;
-  if (!result.rows.length) return <p className="mt-2 text-sm text-muted">It returns no rows.</p>;
+  if (result.error) return <p className="mt-2 text-sm text-ink-2">The example could not run here.</p>;
+  if (!result.rows.length) return <p className="mt-2 text-sm text-ink-2">It returns no rows.</p>;
   return (
-    <div className="mt-2 overflow-x-auto border border-rule bg-sheet" data-lenis-prevent>
-      <table className="w-full border-collapse font-mono text-sm">
+    <div className="mt-2 overflow-x-auto border border-rule bg-card">
+      <table className="w-full border-collapse font-code text-sm">
         <caption className="sr-only">The example&apos;s result</caption>
         <thead>
           <tr>
             {result.columns.map((c, i) => (
-              <th key={`${c}-${i}`} scope="col" className="border-b-2 border-ink px-3 py-1.5 text-left font-medium text-muted">
+              <th key={`${c}-${i}`} scope="col" className="border-b-2 border-ink px-3 py-1.5 text-left font-medium text-ink-2">
                 {c}
               </th>
             ))}
@@ -66,7 +66,7 @@ function ExampleTable({ result }: { result: QueryResult }) {
         </tbody>
       </table>
       {result.rows.length > SHOWN && (
-        <p className="border-t border-rule px-3 py-1.5 font-sans text-sm text-muted">
+        <p className="border-t border-rule px-3 py-1.5 font-read text-sm text-ink-2">
           The first {SHOWN} of {result.rows.length} rows.
         </p>
       )}
@@ -74,7 +74,7 @@ function ExampleTable({ result }: { result: QueryResult }) {
   );
 }
 
-const HEADING = "font-serif text-lg font-semibold";
+const HEADING = "font-head text-lg font-semibold";
 
 /**
  * The lesson's words: the short explanation and one worked example run on the
@@ -99,7 +99,7 @@ export function Teach({ lesson, ready, identifiers }: { lesson: LessonDefinition
             <SqlLine sql={sql} />
           </div>
           <p className="mt-2">{t.example.says}</p>
-          {result ? <ExampleTable result={result} /> : <p className="mt-2 text-sm text-muted">{ready ? "Running the example." : "The example runs once the database is ready."}</p>}
+          {result ? <ExampleTable result={result} /> : <p className="mt-2 text-sm text-ink-2">{ready ? "Running the example." : "The example runs once the database is ready."}</p>}
         </section>
       )}
 
@@ -113,7 +113,7 @@ export function Teach({ lesson, ready, identifiers }: { lesson: LessonDefinition
               </section>
               <section>
                 <h3 className={HEADING}>How it works</h3>
-                <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 marker:font-mono marker:text-muted">
+                <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 marker:font-code marker:text-ink-2">
                   {t.steps.map((s) => (
                     <li key={s}>{s}</li>
                   ))}

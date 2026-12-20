@@ -1,25 +1,19 @@
-import { Caveat, Fraunces, IBM_Plex_Mono, Inter } from "next/font/google";
+import { Aleo, Courier_Prime, Homemade_Apple, Rokkitt, Special_Elite } from "next/font/google";
 
-// The one place to swap faces. Each exposes a CSS variable that globals.css
-// maps onto Tailwind's font-serif / font-mono / font-hand / font-sans.
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-});
+// The one place to swap faces. next/font downloads them at build time and
+// serves them from our own origin, so nothing loads from Google at runtime.
+// Each exposes a CSS variable that globals.css maps onto font-head, font-read,
+// font-code, font-stamp and font-hand.
+const rokkitt = Rokkitt({ variable: "--font-rokkitt", subsets: ["latin", "latin-ext"], weight: ["700"] });
 
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-});
+const aleo = Aleo({ variable: "--font-aleo", subsets: ["latin", "latin-ext"], weight: ["400", "600"] });
 
-const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"] });
+const courierPrime = Courier_Prime({ variable: "--font-courier-prime", subsets: ["latin", "latin-ext"], weight: ["400", "700"] });
 
-// TODO: replace Inter with a more distinctive UI face once the owner picks one.
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+/** The SOLVED and CHECK stamps, nothing else. */
+const specialElite = Special_Elite({ variable: "--font-special-elite", subsets: ["latin"], weight: "400" });
 
-export const fontVariables = [fraunces, plexMono, caveat, inter]
-  .map((f) => f.variable)
-  .join(" ");
+/** The red-pen note under a circled word, nothing else. */
+const homemadeApple = Homemade_Apple({ variable: "--font-homemade-apple", subsets: ["latin"], weight: "400" });
+
+export const fontVariables = [rokkitt, aleo, courierPrime, specialElite, homemadeApple].map((f) => f.variable).join(" ");

@@ -11,7 +11,7 @@ export function PenUnderline({ children }: { children: ReactNode }) {
         viewBox="0 0 200 14"
         preserveAspectRatio="none"
         aria-hidden
-        className="pen-stroke absolute -bottom-1.5 left-0 h-3.5 w-full overflow-visible fill-none stroke-pen stroke-[4] [stroke-linecap:round]"
+        className="pen-stroke absolute -bottom-1.5 left-0 h-3.5 w-full overflow-visible fill-none stroke-red stroke-[4] [stroke-linecap:round]"
       >
         <path pathLength={1} d={UNDERLINE} />
       </svg>

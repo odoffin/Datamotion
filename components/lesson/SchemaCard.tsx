@@ -10,17 +10,17 @@ const TYPE_WORDS: Record<ColumnType, string> = {
 /** The table's columns and types, one click from the editor. `framed` draws its own sheet. */
 export function SchemaCard({ table, framed = true }: { table: TableDef; framed?: boolean }) {
   return (
-    <section aria-labelledby={`schema-${table.name}`} className={`min-w-0 ${framed ? "border border-ink bg-sheet" : ""}`}>
+    <section aria-labelledby={`schema-${table.name}`} className={`min-w-0 ${framed ? "border border-ink bg-card" : ""}`}>
       <h2 id={`schema-${table.name}`} className={`px-4 py-2.5 text-[15px] ${framed ? "border-b-2 border-ink" : "border-b border-rule"}`}>
-        <span className="font-serif text-lg font-semibold">{table.name}</span>
-        <span className="text-muted"> columns</span>
+        <span className="font-head text-lg font-semibold">{table.name}</span>
+        <span className="text-ink-2"> columns</span>
       </h2>
       <dl className="px-4 py-1 text-sm">
         {table.columns.map((c) => (
           <div key={c.name} className="border-b border-rule py-1.5 last:border-0">
-            <dt className="font-mono text-ink">{c.name}</dt>
-            <dd className="text-[13px] text-muted">
-              <span className="font-mono">{c.type}</span>, {TYPE_WORDS[c.type]}
+            <dt className="font-code text-ink">{c.name}</dt>
+            <dd className="text-[13px] text-ink-2">
+              <span className="font-code">{c.type}</span>, {TYPE_WORDS[c.type]}
             </dd>
           </div>
         ))}

@@ -3,5 +3,6 @@ export { Button, ButtonLink, buttonClass, TextButton, TextLink, textLinkClass, t
 export { Disclosure } from "./Disclosure";
 export { Header } from "./Header";
 export { LedgerSheet } from "./LedgerSheet";
-export { MarginNote } from "./MarginNote";
-export { Slip } from "./Slip";
+export { PenNote } from "./PenNote";
+export { Card, pageSheetClass, Sheet } from "./Sheet";
+export { ThemeToggle } from "./ThemeToggle";

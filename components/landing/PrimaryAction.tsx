@@ -1,6 +1,6 @@
 "use client";
 
-import { ButtonLink } from "@/components/ledger";
+import { ButtonLink } from "@/components/paper";
 import { getLesson } from "@/content/lessons";
 import { useProgressHydrated } from "@/lib/hooks/use-progress-hydrated";
 import { useProgress } from "@/store/progress";

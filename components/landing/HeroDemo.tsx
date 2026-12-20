@@ -1,6 +1,6 @@
 import { Check, X } from "lucide-react";
 import type { CSSProperties } from "react";
-import { Slip } from "@/components/ledger";
+import { Card } from "@/components/paper";
 import { sqlParts } from "@/components/lesson/SqlLine";
 import { demo, heroTally, splitAtWhere } from "@/lib/landing";
 import { CAPTION } from "./layout";
@@ -33,10 +33,10 @@ const plan = typingPlan(demo.sql);
  */
 export function HeroDemo() {
   return (
-    <Slip style={{ "--verdicts-at": seconds(plan.verdictsAt) } as CSSProperties}>
+    <Card className="px-5 py-5 sm:px-6" style={{ "--verdicts-at": seconds(plan.verdictsAt) } as CSSProperties}>
       <p className={CAPTION}>Request slip. Type your query below.</p>
       <div className="demo-code mt-2.5">
-        <p className="min-h-8.5 font-mono text-[17px] leading-[1.7] text-ink">
+        <p className="min-h-8.5 font-code text-[17px] leading-[1.7] text-ink">
           {plan.lines.map((line, i) => (
             <span key={line.text}>
               {i > 0 && " "}
@@ -59,7 +59,7 @@ export function HeroDemo() {
       </div>
       <div className="mt-5.5 border-t border-ink">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-1 pb-2 pt-2.5">
-          <span className="font-serif font-semibold">{demo.table}</span>
+          <span className="font-head font-semibold">{demo.table}</span>
           <span className={`${CAPTION} demo-verdict`} style={{ "--i": demo.rows.length } as CSSProperties}>
             {heroTally}
           </span>
@@ -67,29 +67,29 @@ export function HeroDemo() {
         <div className="relative border-t border-rule">
           <span aria-hidden className="absolute inset-y-0 left-11 w-px bg-margin" />
           {/* Column names once, in a header; the rows hold only values. */}
-          <div aria-hidden className="grid min-h-9 grid-cols-[44px_minmax(0,1fr)_auto] items-center border-b-2 border-ink font-mono text-[13px] text-muted">
+          <div aria-hidden className="grid min-h-9 grid-cols-[44px_minmax(0,1fr)_auto] items-center border-b-2 border-ink font-code text-[13px] text-ink-2">
             <span className="pl-3">#</span>
             <span className="pl-3.5 text-ink">{demo.ruleColumn}</span>
-            <span className="pr-2 font-sans">Verdict</span>
+            <span className="pr-2 font-read">Verdict</span>
           </div>
           {demo.rows.map((row, i) => (
             <div
               key={row.position}
-              className="grid min-h-11 grid-cols-[44px_minmax(0,1fr)_auto] items-center border-b border-rule font-mono text-[15px] last:border-b-0"
+              className="grid min-h-11 grid-cols-[44px_minmax(0,1fr)_auto] items-center border-b border-rule font-code text-[15px] last:border-b-0"
               style={{ "--i": i } as CSSProperties}
             >
-              <span className="pl-3 text-muted">{row.position}</span>
+              <span className="pl-3 text-ink-2">{row.position}</span>
               <span className="pl-3.5">
                 <span className="sr-only">{demo.ruleColumn} </span>
                 <span className={row.kept ? undefined : "demo-struck"}>{String(row.amount)}</span>
               </span>
               {row.kept ? (
-                <span className="demo-verdict inline-flex items-center gap-1.5 pr-2 font-sans text-[13px] font-semibold text-good">
+                <span className="demo-verdict inline-flex items-center gap-1.5 pr-2 font-read text-[13px] font-semibold text-green">
                   <Check size={14} strokeWidth={3} aria-hidden />
                   kept
                 </span>
               ) : (
-                <span className="demo-verdict inline-flex items-center gap-1.5 pr-2 font-sans text-[13px] text-pen">
+                <span className="demo-verdict inline-flex items-center gap-1.5 pr-2 font-read text-[13px] text-red">
                   <X size={14} strokeWidth={3} aria-hidden />
                   dropped
                 </span>
@@ -98,6 +98,6 @@ export function HeroDemo() {
           ))}
         </div>
       </div>
-    </Slip>
+    </Card>
   );
 }

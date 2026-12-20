@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { SmoothScroll } from "@/components/SmoothScroll";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import { fontVariables } from "@/lib/fonts";
-import "lenis/dist/lenis.css";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,11 +11,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${fontVariables} h-full antialiased`}>
-      <body className="flex min-h-full flex-col overflow-x-hidden bg-paper font-sans text-ink">
-        <SmoothScroll />
-        {children}
-      </body>
+    // The theme script sets data-theme on <html> before React hydrates.
+    <html lang="en" data-theme="light" className={`${fontVariables} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script>{THEME_SCRIPT}</script>
+      </head>
+      <body className="flex min-h-full flex-col overflow-x-hidden bg-desk font-read text-desk-ink">{children}</body>
     </html>
   );
 }

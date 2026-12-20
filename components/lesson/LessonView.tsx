@@ -2,7 +2,7 @@
 
 import { LoaderCircle } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
-import { Button, ButtonLink, Disclosure, Slip, TextButton, TextLink } from "@/components/ledger";
+import { Breadcrumb, type Crumb, Button, ButtonLink, Disclosure, TextButton, TextLink } from "@/components/paper";
 import { ResultTable, resultCountText } from "@/components/ResultTable";
 import { chapterOfLesson } from "@/content/chapters";
 import { datasets } from "@/content/datasets";
@@ -26,7 +26,7 @@ const DEFAULT_TASK =
 /** Rows of a table shown before and after a run scroll inside this height; the page stays put. */
 const ROWS_HEIGHT = "max-h-[min(22rem,45svh)]";
 
-export function LessonView({ lesson }: { lesson: LessonDefinition }) {
+export function LessonView({ lesson, crumbs }: { lesson: LessonDefinition; crumbs: Crumb[] }) {
   const { sql, status, fatal, checkerReady, outcome, attempt, result, idle } = useLesson();
   const { lastRunSql, hintsShown, answerShown, completion, explained } = useLesson();
   const { setSql, startOver, redo, run, open, showHint, showAnswer } = useLesson();
@@ -84,11 +84,12 @@ export function LessonView({ lesson }: { lesson: LessonDefinition }) {
     !lesson.sandbox && !!result && !result.error && explained?.sql === lastRunSql && explained.explanation.steps.length > 0;
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pb-20 pt-4 sm:px-14">
+    <div className="mx-auto w-full max-w-[1280px] px-2.5 pb-16 sm:px-8">
       {/* One plain sheet: the lesson on the left, the exercise on the right; one column on phones. */}
-      <article className="grid items-start gap-x-14 gap-y-10 border border-rule bg-sheet px-5 py-7 sm:px-10 sm:py-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+      <article className="grid items-start gap-x-14 gap-y-10 rounded-sheet bg-paper px-5 py-6 text-ink shadow-sheet sm:px-10 sm:py-9 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <div className="min-w-0">
-          <h1 className="font-serif text-[clamp(2rem,1.3rem+2.4vw,3.25rem)] font-semibold leading-[1.04] tracking-[-0.02em]">
+          <Breadcrumb items={crumbs} />
+          <h1 className="font-head text-[clamp(2rem,1.3rem+2.4vw,3.25rem)] font-semibold leading-[1.04] tracking-[-0.02em]">
             {lesson.headline}
           </h1>
           <div className="mt-5">
@@ -98,11 +99,11 @@ export function LessonView({ lesson }: { lesson: LessonDefinition }) {
 
         <section aria-label="Exercise" className="min-w-0">
           {/* The request slip: the only shadowed sheet on the page. */}
-          <Slip id={ids.slip}>
+          <div id={ids.slip} className="rounded-card border border-ink bg-card p-4 sm:p-5">
             <p id={ids.task} className="text-base font-medium leading-relaxed">
               {lesson.goal.description}
             </p>
-            <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{lesson.task ?? DEFAULT_TASK}</p>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-ink-2">{lesson.task ?? DEFAULT_TASK}</p>
             <div className="mt-4">
               <QueryEditor value={sql} onChange={setSql} onRun={() => void runQuery()} label="SQL query" describedBy={`${ids.task} ${ids.keys}`} />
             </div>
@@ -118,26 +119,26 @@ export function LessonView({ lesson }: { lesson: LessonDefinition }) {
             {outcome.kind === "diagnostic" && <DiagnosticStrip diagnosis={outcome.diagnosis} attempt={attempt} stale={edited} />}
 
             {outcome.kind === "system" && (
-              <p role="alert" className="mt-6 text-base text-pen">
+              <p role="alert" className="mt-6 text-base text-red">
                 {outcome.message} Reload the page to try again.
               </p>
             )}
 
             {outcome.kind === "wrong" && (
               <div role="alert" className="mt-6">
-                {edited && <p className="mb-1 text-sm text-muted">From your last run. Run again to check your changes.</p>}
-                <p className="font-serif text-2xl font-semibold text-pen">Not correct yet.</p>
+                {edited && <p className="mb-1 text-sm text-ink-2">From your last run. Run again to check your changes.</p>}
+                <p className="font-head text-2xl font-semibold text-red">Not correct yet.</p>
                 <p className="mt-2 text-base leading-relaxed">{outcome.hint}</p>
               </div>
             )}
 
             {showApproved ? (
               <div className="mt-6">
-                <p role="status" className="font-serif text-2xl font-semibold text-good">
+                <p role="status" className="font-head text-2xl font-semibold text-green">
                   Correct.
                 </p>
                 {completion === "revealed" && (
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-muted">
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-ink-2">
                     You finished with the answer shown, so this counts as revealed, not mastered.
                   </p>
                 )}
@@ -161,7 +162,7 @@ export function LessonView({ lesson }: { lesson: LessonDefinition }) {
                         : "Run"}
                 </Button>
                 {/* The editor's own keys: read to screen readers everywhere, shown where there is a keyboard. */}
-                <p id={ids.keys} className="sr-only text-sm text-muted sm:not-sr-only">
+                <p id={ids.keys} className="sr-only text-sm text-ink-2 sm:not-sr-only">
                   Enter runs it. Shift + Enter adds a line.
                 </p>
                 <div className="flex flex-wrap gap-x-5 sm:ml-auto">
@@ -190,7 +191,7 @@ export function LessonView({ lesson }: { lesson: LessonDefinition }) {
                     <div className="mt-1">
                       <SqlLine sql={answer} />
                     </div>
-                    <p className="mt-2 text-sm text-muted">You can still finish, but this exercise will count as revealed, not mastered.</p>
+                    <p className="mt-2 text-sm text-ink-2">You can still finish, but this exercise will count as revealed, not mastered.</p>
                     <TextButton className="mt-1" onClick={() => setSql(answer)}>
                       Put it on the slip
                     </TextButton>
@@ -199,20 +200,20 @@ export function LessonView({ lesson }: { lesson: LessonDefinition }) {
               </div>
             )}
             {fatal && (
-              <p role="alert" className="mt-4 text-base text-pen">
+              <p role="alert" className="mt-4 text-base text-red">
                 {fatal}
               </p>
             )}
-          </Slip>
+          </div>
 
           {/* The data: the lesson's table until a query runs, then what the query returned. */}
           <section aria-labelledby={ids.data} className="mt-10">
             {result ? (
               <>
-                <h2 id={ids.data} className="font-serif text-xl font-semibold">
+                <h2 id={ids.data} className="font-head text-xl font-semibold">
                   Result
                 </h2>
-                <p className="mt-0.5 text-[15px] text-muted">
+                <p className="mt-0.5 text-[15px] text-ink-2">
                   {lesson.sandbox ? "The table afterwards, on a fresh copy of the data. " : ""}
                   {resultCountText(result)}
                 </p>
@@ -239,12 +240,12 @@ export function LessonView({ lesson }: { lesson: LessonDefinition }) {
               </>
             ) : idle ? (
               <>
-                <h2 id={ids.data} className="font-serif text-xl font-semibold">
+                <h2 id={ids.data} className="font-head text-xl font-semibold">
                   The {idle.table.name} table
                 </h2>
                 {idle.table.columns.length > 0 ? (
                   <>
-                    <p className="mt-0.5 text-[15px] text-muted">
+                    <p className="mt-0.5 text-[15px] text-ink-2">
                       {idle.table.rows.length === 1 ? "1 row" : `${idle.table.rows.length} rows`}, before your {lesson.sandbox ? "statement" : "query"} runs.
                     </p>
                     <div className="mt-3 border border-rule">
@@ -255,7 +256,7 @@ export function LessonView({ lesson }: { lesson: LessonDefinition }) {
                     </div>
                   </>
                 ) : (
-                  <p className="mt-0.5 text-[15px] text-muted">{idle.trace.steps[0]?.narration ?? "Your statement makes this table."}</p>
+                  <p className="mt-0.5 text-[15px] text-ink-2">{idle.trace.steps[0]?.narration ?? "Your statement makes this table."}</p>
                 )}
               </>
             ) : null}
@@ -271,7 +272,7 @@ export function LessonView({ lesson }: { lesson: LessonDefinition }) {
                 ))}
               </div>
             ) : (
-              <p className="text-[15px] text-muted">This lesson&apos;s table is made by your statement, so its columns are the ones the request names.</p>
+              <p className="text-[15px] text-ink-2">This lesson&apos;s table is made by your statement, so its columns are the ones the request names.</p>
             )}
           </Disclosure>
         </section>

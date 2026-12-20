@@ -4,19 +4,19 @@ import type { ComponentProps } from "react";
 /** solid for the one primary action in a view, line for the rare second button. */
 export type ButtonVariant = "solid" | "line";
 
-// Transitions name their properties so the focus outline never fades in.
+// Transitions name their properties (120ms) so the focus outline never fades in.
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-btn border border-ink px-[22px] text-[15px] font-semibold no-underline transition-[color,background-color,border-color] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-btn px-6 font-read text-[17px] font-semibold leading-none no-underline transition-[color,background-color,border-color] duration-[120ms] disabled:cursor-not-allowed disabled:opacity-50";
 
 const variants: Record<ButtonVariant, string> = {
-  solid: "bg-ink text-sheet enabled:hover:bg-ink-strong",
-  line: "bg-transparent text-ink enabled:hover:bg-ink enabled:hover:text-sheet",
+  solid: "bg-ink text-paper enabled:hover:bg-ink-hover",
+  line: "border border-ink bg-transparent text-ink enabled:hover:bg-wash",
 };
 
 // Links have no :enabled state, so they take the hovers directly.
 const linkHover: Record<ButtonVariant, string> = {
-  solid: "hover:bg-ink-strong",
-  line: "hover:bg-ink hover:text-sheet",
+  solid: "hover:bg-ink-hover",
+  line: "hover:bg-wash",
 };
 
 export function buttonClass(variant: ButtonVariant = "solid", extra = ""): string {
@@ -31,7 +31,7 @@ export function Button({ variant = "solid", className = "", type = "button", ...
 
 /** Secondary actions: underlined text, no box. One solid button per view; the rest are these. */
 export const textLinkClass =
-  "inline-flex min-h-11 items-center text-[15px] text-ink underline decoration-rule decoration-1 underline-offset-4 transition-[text-decoration-color] hover:decoration-ink disabled:cursor-not-allowed disabled:text-muted disabled:no-underline";
+  "inline-flex min-h-11 items-center text-base text-current underline decoration-rule decoration-1 underline-offset-[3px] transition-[text-decoration-color] duration-[120ms] hover:decoration-current disabled:cursor-not-allowed disabled:opacity-60 disabled:no-underline";
 
 export function TextButton({ className = "", type = "button", ...props }: ComponentProps<"button">) {
   return <button type={type} className={`${textLinkClass} ${className}`.trim()} {...props} />;
@@ -44,10 +44,5 @@ export function TextLink({ className = "", ...props }: ComponentProps<typeof Lin
 type ButtonLinkProps = ComponentProps<typeof Link> & { variant?: ButtonVariant };
 
 export function ButtonLink({ variant = "solid", className = "", ...props }: ButtonLinkProps) {
-  return (
-    <Link
-      className={buttonClass(variant, `hover:no-underline ${linkHover[variant]} ${className}`)}
-      {...props}
-    />
-  );
+  return <Link className={buttonClass(variant, `${linkHover[variant]} ${className}`)} {...props} />;
 }

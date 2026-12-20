@@ -37,9 +37,9 @@ export function DbCheck() {
   }, []);
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-10 font-mono text-sm">
-      <h1 className="mb-4 font-sans text-lg font-semibold">DuckDB-WASM check</h1>
-      <p className="mb-4 text-muted">{SQL}</p>
+    <div className="mx-auto w-full max-w-2xl px-4 py-10 font-code text-sm">
+      <h1 className="mb-4 font-read text-lg font-semibold">DuckDB-WASM check</h1>
+      <p className="mb-4 text-ink-2">{SQL}</p>
       {check.status === "running" ? (
         <p>Running…</p>
       ) : (
@@ -47,7 +47,7 @@ export function DbCheck() {
           <p data-testid="db-check-status" className="mb-2 font-semibold">
             {check.pass ? "PASS ✓" : "FAIL ✗"}
           </p>
-          <pre className="whitespace-pre-wrap text-muted">{check.detail}</pre>
+          <pre className="whitespace-pre-wrap text-ink-2">{check.detail}</pre>
         </>
       )}
     </div>

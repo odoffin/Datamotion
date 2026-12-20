@@ -21,7 +21,7 @@ interface ResultTableProps {
 export function ResultTable({ result, verdict, scrollClassName = "max-h-[28rem]" }: ResultTableProps) {
   if (result.error) {
     return (
-      <p role="alert" className="px-5 py-4 text-base text-pen">
+      <p role="alert" className="px-5 py-4 text-base text-red">
         {result.error}
       </p>
     );
@@ -31,7 +31,7 @@ export function ResultTable({ result, verdict, scrollClassName = "max-h-[28rem]"
       {verdict && (
         <p
           className={`flex items-center gap-2 px-5 py-3 text-[15px] font-semibold ${
-            verdict.tone === "ok" ? "text-good" : verdict.tone === "bad" ? "text-pen" : "text-ink"
+            verdict.tone === "ok" ? "text-green" : verdict.tone === "bad" ? "text-red" : "text-ink"
           }`}
         >
           {verdict.tone === "ok" && <CircleCheck size={16} aria-hidden />}
@@ -41,12 +41,12 @@ export function ResultTable({ result, verdict, scrollClassName = "max-h-[28rem]"
         </p>
       )}
       {/* Rows from an older query stay readable but visibly out of date. */}
-      <div data-lenis-prevent className={`${scrollClassName} overflow-auto border-t border-rule ${verdict?.tone === "stale" ? "opacity-60" : ""}`}>
-        <table className="w-full border-collapse font-mono text-sm">
-          <thead className="sticky top-0 bg-sheet">
+      <div className={`${scrollClassName} overflow-auto border-t border-rule ${verdict?.tone === "stale" ? "opacity-60" : ""}`}>
+        <table className="w-full border-collapse font-code text-sm">
+          <thead className="sticky top-0 bg-card">
             <tr>
               {result.columns.map((c, i) => (
-                <th key={`${c}-${i}`} scope="col" className="border-b-2 border-ink px-5 py-2 text-left font-medium text-muted">
+                <th key={`${c}-${i}`} scope="col" className="border-b-2 border-ink px-5 py-2 text-left font-medium text-ink-2">
                   {c}
                 </th>
               ))}

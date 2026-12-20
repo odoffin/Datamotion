@@ -2,7 +2,7 @@
 
 import { ArrowRight, Check, Pause, Play, StepBack, StepForward, X } from "lucide-react";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Button } from "@/components/ledger";
+import { Button } from "@/components/paper";
 import { formatCell } from "@/components/stage/format";
 import { KEEP, VIEW_ROWS, type Explanation, type ExplainStep } from "@/engine/explain";
 import { sameQuery } from "@/engine/format";
@@ -205,32 +205,32 @@ function StepTable({ step, display, reducedMotion }: { step: ExplainStep; displa
     tops.current = next;
   }, [signature, reducedMotion]);
 
-  if (!display.view) return <p className="px-4 py-4 text-[15px] text-muted">This step has no table of its own to show.</p>;
-  if (!result) return <p className="px-4 py-4 text-[15px] text-muted">Fetching the table.</p>;
-  if (result.error) return <p className="px-4 py-4 text-[15px] text-muted">This step&apos;s table could not be shown.</p>;
+  if (!display.view) return <p className="px-4 py-4 text-[15px] text-ink-2">This step has no table of its own to show.</p>;
+  if (!result) return <p className="px-4 py-4 text-[15px] text-ink-2">Fetching the table.</p>;
+  if (result.error) return <p className="px-4 py-4 text-[15px] text-ink-2">This step&apos;s table could not be shown.</p>;
   const lit = columns.map((c) => matchesColumn(c, display.spotlight));
   const anyLit = lit.some(Boolean);
   // Every column spotlighted (SELECT *): a light wash, so the page is not one yellow block.
   const allLit = lit.length > 0 && lit.every(Boolean);
   return (
-    <table className="w-full border-collapse font-mono text-sm">
+    <table className="w-full border-collapse font-code text-sm">
       <caption className="sr-only">
         The table at step {step.label ?? ""}
         {anyLit ? `, with ${columns.filter((_, i) => lit[i]).join(", ")} spotlighted` : ""}
         {keyed ? ", each row marked kept or dropped" : ""}
       </caption>
-      <thead className="sticky top-0 z-[1] bg-sheet">
+      <thead className="sticky top-0 z-[1] bg-card">
         <tr>
           {columns.map((c, i) => (
             <th
               key={`${c}-${i}`}
               scope="col"
-              className={`border-b-2 border-ink px-3 py-2 text-left ${lit[i] ? "bg-marker font-semibold text-ink" : anyLit ? "font-normal text-muted/70" : "font-medium text-muted"}`}
+              className={`border-b-2 border-ink px-3 py-2 text-left ${lit[i] ? "bg-marker font-semibold text-ink" : anyLit ? "font-normal text-ink-2/70" : "font-medium text-ink-2"}`}
             >
               {lit[i] && renamedTo(c, display.renames) ? (
                 <>
                   {renamedTo(c, display.renames)}
-                  <span className="block font-sans text-xs font-normal text-muted">was {c}</span>
+                  <span className="block font-read text-xs font-normal text-ink-2">was {c}</span>
                 </>
               ) : (
                 c
@@ -238,7 +238,7 @@ function StepTable({ step, display, reducedMotion }: { step: ExplainStep; displa
             </th>
           ))}
           {keyed && (
-            <th scope="col" className="border-b-2 border-ink px-3 py-2 text-right font-sans font-medium text-muted">
+            <th scope="col" className="border-b-2 border-ink px-3 py-2 text-right font-read font-medium text-ink-2">
               Verdict
             </th>
           )}
@@ -251,7 +251,7 @@ function StepTable({ step, display, reducedMotion }: { step: ExplainStep; displa
             <tr
               key={keys[r]}
               data-key={keys[r]}
-              className={`border-b border-rule ${keyed && kept ? "bg-marker-soft" : ""} ${kept ? "" : "text-muted opacity-60"}`}
+              className={`border-b border-rule ${keyed && kept ? "bg-marker-soft" : ""} ${kept ? "" : "text-ink-2 opacity-60"}`}
             >
               {row.map((cell, c) => (
                 <td
@@ -259,7 +259,7 @@ function StepTable({ step, display, reducedMotion }: { step: ExplainStep; displa
                   className={[
                     "whitespace-pre px-3 py-1.5 align-top tabular-nums",
                     lit[c] && kept ? (allLit ? "bg-marker-soft" : "bg-marker font-semibold text-ink") : "",
-                    !lit[c] && anyLit && kept ? "text-muted" : "",
+                    !lit[c] && anyLit && kept ? "text-ink-2" : "",
                     kept ? "" : "line-through",
                   ].join(" ")}
                 >
@@ -267,14 +267,14 @@ function StepTable({ step, display, reducedMotion }: { step: ExplainStep; displa
                 </td>
               ))}
               {keyed && (
-                <td className="px-3 py-1.5 text-right font-sans font-semibold">
+                <td className="px-3 py-1.5 text-right font-read font-semibold">
                   {kept ? (
-                    <span className="inline-flex items-center gap-1 whitespace-nowrap text-good">
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap text-green">
                       <Check size={14} strokeWidth={3} aria-hidden />
                       kept
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 whitespace-nowrap text-pen">
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap text-red">
                       <X size={14} strokeWidth={3} aria-hidden />
                       {step.label?.startsWith("LIMIT") ? "cut" : "dropped"}
                     </span>
@@ -288,7 +288,7 @@ function StepTable({ step, display, reducedMotion }: { step: ExplainStep; displa
       {rows.length === VIEW_ROWS && (
         <tfoot>
           <tr>
-            <td colSpan={columns.length + (keyed ? 1 : 0)} className="px-3 py-2 font-sans text-sm text-muted">
+            <td colSpan={columns.length + (keyed ? 1 : 0)} className="px-3 py-2 font-read text-sm text-ink-2">
               Showing the first {VIEW_ROWS} rows.
             </td>
           </tr>
@@ -362,7 +362,7 @@ export function StepThrough({ explained, sql, empty, replay, reducedMotion }: St
 
   if (!explained || steps.length === 0) {
     return (
-      <p className="px-5 py-3 text-[15px] leading-relaxed text-muted">
+      <p className="px-5 py-3 text-[15px] leading-relaxed text-ink-2">
         {explained ? "This query is more than Watch it run can follow yet. The result shows what it returned." : empty}
       </p>
     );
@@ -385,26 +385,26 @@ export function StepThrough({ explained, sql, empty, replay, reducedMotion }: St
   return (
     <div className="@container">
       {!sameQuery(explained.sql, sql) && (
-        <p className="border-b border-rule px-5 py-2.5 text-sm text-muted">Showing your last run. Run again to see your changes.</p>
+        <p className="border-b border-rule px-5 py-2.5 text-sm text-ink-2">Showing your last run. Run again to see your changes.</p>
       )}
       {/* The run order at a glance: each step with the rows it leaves. */}
       <ol aria-label="Steps in run order" className="flex flex-wrap items-center gap-x-1 gap-y-2 border-b border-rule px-4 py-2.5">
         {steps.map((s, i) => (
           <Fragment key={i}>
-            {i > 0 && <ArrowRight size={14} className="text-muted" aria-hidden />}
+            {i > 0 && <ArrowRight size={14} className="text-ink-2" aria-hidden />}
             <li>
               <button
                 type="button"
                 onClick={() => go(i)}
                 aria-current={i === active ? "step" : undefined}
                 className={`flex min-h-11 flex-col justify-center rounded-btn border px-2.5 py-1 text-left leading-tight ${
-                  i === active ? "border-ink bg-wash" : i < active ? "border-rule" : "border-rule text-muted"
+                  i === active ? "border-ink bg-wash" : i < active ? "border-rule" : "border-rule text-ink-2"
                 }`}
               >
                 <span className="text-[13px] font-semibold">
                   {i + 1}. {s.label ?? s.sql.split(/\s+/)[0]!.toUpperCase()}
                 </span>
-                {s.rows !== undefined && <span className="text-xs text-muted">{s.rows === 1 ? "1 row" : `${s.rows} rows`}</span>}
+                {s.rows !== undefined && <span className="text-xs text-ink-2">{s.rows === 1 ? "1 row" : `${s.rows} rows`}</span>}
               </button>
             </li>
           </Fragment>
@@ -415,11 +415,11 @@ export function StepThrough({ explained, sql, empty, replay, reducedMotion }: St
       <div className="grid @3xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         {/* The query as written, each clause numbered in run order. */}
         <div className="border-b border-rule py-2 @3xl:border-b-0 @3xl:border-r">
-          <p className="px-4 pb-1 text-sm text-muted">Your query. Choose a line to see what it does.</p>
+          <p className="px-4 pb-1 text-sm text-ink-2">Your query. Choose a line to see what it does.</p>
           {list.map((b, k) => {
             if (b.step === null) {
               return (
-                <pre key={k} className="whitespace-pre-wrap py-0.5 pl-12 pr-3 font-mono text-[14px] leading-relaxed text-muted">
+                <pre key={k} className="whitespace-pre-wrap py-0.5 pl-12 pr-3 font-code text-[14px] leading-relaxed text-ink-2">
                   {b.text}
                 </pre>
               );
@@ -437,10 +437,10 @@ export function StepThrough({ explained, sql, empty, replay, reducedMotion }: St
                   look === "now" ? "bg-wash shadow-[inset_4px_0_0_var(--ink)]" : "hover:bg-wash"
                 }`}
               >
-                <span aria-hidden className={`pr-2 text-right font-mono text-xs leading-[1.85] ${look === "now" ? "font-semibold text-ink" : "text-muted"}`}>
+                <span aria-hidden className={`pr-2 text-right font-code text-xs leading-[1.85] ${look === "now" ? "font-semibold text-ink" : "text-ink-2"}`}>
                   {i + 1}
                 </span>
-                <code className={`block whitespace-pre-wrap break-words pr-3 font-mono text-[14px] leading-relaxed ${look === "later" ? "text-muted" : "text-ink"}`}>
+                <code className={`block whitespace-pre-wrap break-words pr-3 font-code text-[14px] leading-relaxed ${look === "later" ? "text-ink-2" : "text-ink"}`}>
                   <Code
                     text={b.text}
                     offset={b.start}
@@ -455,8 +455,8 @@ export function StepThrough({ explained, sql, empty, replay, reducedMotion }: St
         </div>
 
         {/* The table this step leaves. */}
-        <div data-lenis-prevent className="max-h-[min(22rem,45svh)] overflow-auto">
-          {explainLit && <p className="border-b border-rule bg-sheet px-3 py-2 font-sans text-sm leading-snug">{explainLit}</p>}
+        <div className="max-h-[min(22rem,45svh)] overflow-auto">
+          {explainLit && <p className="border-b border-rule bg-card px-3 py-2 font-read text-sm leading-snug">{explainLit}</p>}
           {/* One table for every step, so rows that stay can slide from where they were. */}
           <StepTable step={step} display={display} reducedMotion={reducedMotion} />
         </div>
@@ -469,7 +469,7 @@ export function StepThrough({ explained, sql, empty, replay, reducedMotion }: St
           </span>{" "}
           {step.sentence}
         </p>
-        {step.count && <p className="mt-0.5 text-sm text-muted">{step.count}</p>}
+        {step.count && <p className="mt-0.5 text-sm text-ink-2">{step.count}</p>}
         <div className="mt-3 flex flex-wrap gap-2">
           <Button variant="line" onClick={() => go(active - 1)} disabled={active === 0} aria-label="Previous step">
             <StepBack size={16} aria-hidden />

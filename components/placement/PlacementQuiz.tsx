@@ -3,7 +3,7 @@
 import { Check, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Breadcrumb, Button, ButtonLink, LedgerSheet, MarginNote } from "@/components/ledger";
+import { Breadcrumb, Button, ButtonLink, LedgerSheet, pageSheetClass, PenNote } from "@/components/paper";
 import { chapterByNumber } from "@/content/chapters";
 import { useProgressHydrated } from "@/lib/hooks/use-progress-hydrated";
 import {
@@ -20,10 +20,10 @@ import {
 import { useProgress } from "@/store/progress";
 
 const ANSWER_WORDS: Record<Answer, { text: (chapter: number) => string; className: string }> = {
-  correct: { text: () => "correct", className: "text-good" },
-  wrong: { text: (n) => `review in chapter ${n}`, className: "text-pen" },
-  unknown: { text: (n) => `not known yet, chapter ${n}`, className: "text-pen" },
-  skipped: { text: () => "skipped", className: "text-muted" },
+  correct: { text: () => "correct", className: "text-green" },
+  wrong: { text: (n) => `review in chapter ${n}`, className: "text-red" },
+  unknown: { text: (n) => `not known yet, chapter ${n}`, className: "text-red" },
+  skipped: { text: () => "skipped", className: "text-ink-2" },
 };
 
 /** Six optional questions; the result is a suggestion, never a gate. */
@@ -94,8 +94,8 @@ export function PlacementQuiz() {
 
   if (!hydrated) {
     return (
-      <div className="mx-auto w-full max-w-[920px] px-4 pb-24 pt-6 sm:px-14">
-        <p role="status" className="text-[15px] text-muted">Loading the quiz.</p>
+      <div className={`${pageSheetClass} max-w-[920px]`}>
+        <p role="status" className="text-[15px] text-ink-2">Loading the quiz.</p>
       </div>
     );
   }
@@ -103,10 +103,10 @@ export function PlacementQuiz() {
   if (showGate && saved) {
     const prev = chapterByNumber(saved.recommended);
     return (
-      <div className="mx-auto w-full max-w-[920px] px-4 pb-24 pt-6 sm:px-14">
+      <div className={`${pageSheetClass} max-w-[920px]`}>
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Chapters", href: "/chapters" }, { label: "Placement quiz" }]} />
         <section className="mt-8">
-          <h1 className="font-serif text-[clamp(2rem,5vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.02em]">
+          <h1 className="font-head text-[clamp(2rem,5vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.02em]">
             You already have a quiz result.
           </h1>
           <p className="mt-4 text-lg leading-relaxed">
@@ -128,28 +128,28 @@ export function PlacementQuiz() {
   if (done) return <Result answers={answers} onRestart={restart} heading={heading} />;
 
   return (
-    <div className="mx-auto w-full max-w-[920px] px-4 pb-24 pt-6 sm:px-14">
+    <div className={`${pageSheetClass} max-w-[920px]`}>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Chapters", href: "/chapters" }, { label: "Placement quiz" }]} />
-        <Link href="/chapters" className="inline-flex min-h-11 items-center text-[15px] text-muted underline hover:text-ink">
+        <Link href="/chapters" className="inline-flex min-h-11 items-center text-[15px] text-ink-2 underline hover:text-ink">
           Skip the quiz and pick a chapter
         </Link>
       </div>
       <section className="mt-8">
-        <p className="text-[15px] text-muted">
+        <p className="text-[15px] text-ink-2">
           Question {index + 1} of {QUESTIONS.length}. Answer honestly, there is no penalty.
         </p>
         <h1
           ref={heading}
           tabIndex={-1}
-          className="mt-3 font-serif text-[clamp(1.75rem,4.5vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.02em] focus:outline-none"
+          className="mt-3 font-head text-[clamp(1.75rem,4.5vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.02em] focus:outline-none"
         >
           {q.prompt}
         </h1>
 
-        <p className="mt-4 text-[15px] text-muted">
-          Choose with a click, or press <kbd className="font-mono text-ink">A</kbd>, <kbd className="font-mono text-ink">B</kbd>,{" "}
-          <kbd className="font-mono text-ink">C</kbd> or <kbd className="font-mono text-ink">D</kbd>.
+        <p className="mt-4 text-[15px] text-ink-2">
+          Choose with a click, or press <kbd className="font-code text-ink">A</kbd>, <kbd className="font-code text-ink">B</kbd>,{" "}
+          <kbd className="font-code text-ink">C</kbd> or <kbd className="font-code text-ink">D</kbd>.
         </p>
         <LedgerSheet title={q.topic} className="mt-4" aria-label="Options">
           <div role="group" aria-label="Options">
@@ -166,24 +166,24 @@ export function PlacementQuiz() {
                   aria-keyshortcuts={OPTION_LETTERS[i]}
                   className={[
                     "grid min-h-16 w-full grid-cols-[72px_minmax(0,1fr)_auto] items-center border-b border-rule py-2 text-left text-[17px] leading-snug text-ink",
-                    isRight ? "bg-good/10" : isWrong ? "bg-pen/10" : answered ? "cursor-default" : "hover:bg-wash",
+                    isRight ? "bg-green/10" : isWrong ? "bg-red/10" : answered ? "cursor-default" : "hover:bg-wash",
                   ].join(" ")}
                 >
                   <span className="pl-[18px]">
-                    <kbd className="inline-flex h-7 w-7 items-center justify-center rounded-btn border border-ink bg-sheet font-mono text-[15px] text-ink">
+                    <kbd className="inline-flex h-7 w-7 items-center justify-center rounded-btn border border-ink bg-card font-code text-[15px] text-ink">
                       {OPTION_LETTERS[i]}
                     </kbd>
                   </span>
-                  <span className={`block min-w-0 break-words pl-6 pr-3 ${q.code ? "font-mono text-[15px]" : ""}`}>{text}</span>
+                  <span className={`block min-w-0 break-words pl-6 pr-3 ${q.code ? "font-code text-[15px]" : ""}`}>{text}</span>
                   <span className="min-w-[6.5rem] pr-[18px] text-right text-sm font-semibold">
                     {isRight && (
-                      <span className="inline-flex items-center gap-1.5 text-good">
+                      <span className="inline-flex items-center gap-1.5 text-green">
                         <Check size={16} strokeWidth={3} aria-hidden />
                         correct
                       </span>
                     )}
                     {isWrong && (
-                      <span className="inline-flex items-center gap-1.5 text-pen">
+                      <span className="inline-flex items-center gap-1.5 text-red">
                         <X size={16} strokeWidth={3} aria-hidden />
                         not quite
                       </span>
@@ -220,7 +220,7 @@ export function PlacementQuiz() {
                 Back to question {index}
               </Button>
             )}
-            <span className="text-sm text-muted">Guessing is fine, but this one tells us more.</span>
+            <span className="text-sm text-ink-2">Guessing is fine, but this one tells us more.</span>
           </div>
         )}
       </section>
@@ -242,22 +242,22 @@ function Result({
   const chapter = chapterByNumber(rec.chapter);
   const firstLesson = chapter?.lessonIds[0];
   return (
-    <div className="mx-auto w-full max-w-[920px] px-4 pb-24 pt-6 sm:px-14">
+    <div className={`${pageSheetClass} max-w-[920px]`}>
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Chapters", href: "/chapters" }, { label: "Placement result" }]} />
       <section className="rise mt-8">
-        <p className="text-[15px] text-muted">Your starting point</p>
+        <p className="text-[15px] text-ink-2">Your starting point</p>
         <h1
           ref={heading}
           tabIndex={-1}
-          className="mt-3 font-serif text-[clamp(2.25rem,6vw,3.5rem)] font-semibold leading-[1.02] tracking-[-0.02em] focus:outline-none"
+          className="mt-3 font-head text-[clamp(2.25rem,6vw,3.5rem)] font-semibold leading-[1.02] tracking-[-0.02em] focus:outline-none"
         >
           Start at chapter {rec.chapter}: {rec.name}.
         </h1>
-        <MarginNote className="mt-4 block text-[30px]">{rec.note}</MarginNote>
+        <PenNote className="mt-4 block text-lg">{rec.note}</PenNote>
         <p className="mt-5 text-lg leading-[1.65]">{rec.reason}</p>
         <p className="mt-3 border-l-2 border-ink pl-4 text-base font-semibold leading-relaxed">{rec.why}</p>
         {rec.caveats.map((c) => (
-          <p key={c} className="mt-3 text-base leading-[1.65] text-muted">
+          <p key={c} className="mt-3 text-base leading-[1.65] text-ink-2">
             {c}
           </p>
         ))}
@@ -277,7 +277,7 @@ function Result({
           )}
         </div>
         {confirming && (
-          <div role="alertdialog" aria-labelledby="retake-confirm" className="mt-4 border border-ink bg-sheet p-5">
+          <div role="alertdialog" aria-labelledby="retake-confirm" className="mt-4 border border-ink bg-card p-5">
             <p id="retake-confirm" className="text-base font-semibold">
               Retaking replaces this result when you finish. Retake now?
             </p>
@@ -297,7 +297,7 @@ function Result({
               const words = ANSWER_WORDS[a];
               return (
                 <li key={q.topic} className="grid min-h-[52px] grid-cols-[72px_minmax(0,1fr)_auto] items-center border-b border-rule">
-                  <span className="pl-[18px] font-mono text-[15px] text-muted">{i + 1}</span>
+                  <span className="pl-[18px] font-code text-[15px] text-ink-2">{i + 1}</span>
                   <span className="min-w-0 pl-6 pr-3 text-base">{q.topic}</span>
                   <span className={`flex items-center gap-1.5 pr-[18px] text-right text-sm font-semibold ${words.className}`}>
                     {a === "correct" && <Check size={15} strokeWidth={3} aria-hidden />}

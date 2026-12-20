@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ButtonLink } from "@/components/ledger";
+import { ButtonLink, Header, pageSheetClass } from "@/components/paper";
 import { HeroDemo } from "@/components/landing/HeroDemo";
 import { HowALessonWorks } from "@/components/landing/HowALessonWorks";
-import { LandingFooter, LandingHeader } from "@/components/landing/LandingChrome";
+import { LandingFooter } from "@/components/landing/LandingChrome";
 import { CAPTION, WRAP } from "@/components/landing/layout";
 import { PenUnderline } from "@/components/landing/Pen";
 import { PrimaryAction } from "@/components/landing/PrimaryAction";
@@ -19,14 +19,14 @@ const startLabel = `Start with ${start.chapterName}`;
 export default function Home() {
   return (
     <>
-      <LandingHeader />
-      <main className="flex-1">
+      <Header />
+      <main className={`${pageSheetClass} max-w-[1280px] flex-1`}>
         <section className={`${WRAP} grid items-center gap-16 pb-24 pt-12 min-[861px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] min-[861px]:pt-18`}>
           <div className="flex flex-col gap-7">
-            <h1 className="min-w-0 text-balance font-serif [overflow-wrap:break-word] text-[clamp(2.6rem,1.5rem+4.5vw,4.5rem)] font-bold leading-[1.04] tracking-[-0.02em]">
+            <h1 className="min-w-0 text-balance font-head [overflow-wrap:break-word] text-[clamp(2.6rem,1.5rem+4.5vw,4.5rem)] font-bold leading-[1.04] tracking-[-0.02em]">
               Type the query. Watch every row get its <PenUnderline>verdict.</PenUnderline>
             </h1>
-            <p className="max-w-[34em] text-[19px] leading-[1.6] text-muted">{PITCH}</p>
+            <p className="max-w-[34em] text-[19px] leading-[1.6] text-ink-2">{PITCH}</p>
             <div className="flex flex-wrap gap-3.5">
               <PrimaryAction startId={start.lessonId} startLabel={startLabel} />
               <ButtonLink href="/placement" variant="line">

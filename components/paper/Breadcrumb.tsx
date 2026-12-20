@@ -8,17 +8,17 @@ export interface Crumb {
 /** "Where am I": every page names its place, the last crumb is the current page. */
 export function Breadcrumb({ items }: { items: Crumb[] }) {
   return (
-    <nav aria-label="You are here" className="text-[15px] text-muted">
+    <nav aria-label="You are here" className="text-[15px] text-ink-2">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
         {items.map((c, i) => (
           <li key={`${c.label}-${i}`} className="flex items-center gap-2">
             {i > 0 && <span aria-hidden>/</span>}
             {c.href && i < items.length - 1 ? (
-              <Link href={c.href} className="inline-flex min-h-11 min-w-11 items-center justify-center underline-offset-2 hover:text-ink hover:underline">
+              <Link href={c.href} className="inline-flex min-h-11 items-center underline decoration-rule underline-offset-[3px] hover:decoration-current">
                 {c.label}
               </Link>
             ) : (
-              <span aria-current={i === items.length - 1 ? "page" : undefined} className="text-ink">
+              <span aria-current={i === items.length - 1 ? "page" : undefined}>
                 {c.label}
               </span>
             )}

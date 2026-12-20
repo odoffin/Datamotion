@@ -1,4 +1,4 @@
-import { Header } from "@/components/ledger";
+import { Header } from "@/components/paper";
 import { NotFoundContent } from "@/components/not-found/NotFoundContent";
 
 // Unknown URLs render outside the (app) layout, so this one brings the header.

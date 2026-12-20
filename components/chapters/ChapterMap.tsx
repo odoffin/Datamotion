@@ -3,7 +3,7 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Button, TextButton, TextLink } from "@/components/ledger";
+import { Button, pageSheetClass, TextButton, TextLink } from "@/components/paper";
 import { chapterByNumber, chapterGroups, chapters } from "@/content/chapters";
 import { getLesson } from "@/content/lessons";
 import { useProgressHydrated } from "@/lib/hooks/use-progress-hydrated";
@@ -16,13 +16,13 @@ export function ChapterMap() {
   const recommended = hydrated && progress.placement ? chapterByNumber(progress.placement.recommended) : undefined;
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pb-24 pt-8 sm:px-14 sm:pt-10">
+    <div className={`${pageSheetClass} max-w-[1280px]`}>
       <section className="max-w-[720px]">
-        <h1 className="font-serif text-[clamp(2.5rem,6vw,3.75rem)] font-semibold leading-[1.02] tracking-[-0.02em]">
+        <h1 className="font-head text-[clamp(2.5rem,6vw,3.75rem)] font-semibold leading-[1.02] tracking-[-0.02em]">
           Start where you are.
         </h1>
         <p className="mt-4 text-lg leading-relaxed">Twelve chapters, from your first query to designing a database. Open any lesson.</p>
-        <p className="mt-1 text-[15px] text-muted">
+        <p className="mt-1 text-[15px] text-ink-2">
           {recommended ? `Your quiz suggested chapter ${recommended.n}: ${recommended.name}. ` : "Not sure where to begin? "}
           <TextLink href="/placement">{recommended ? "Retake the placement quiz" : "Take the placement quiz"}</TextLink>
         </p>
@@ -33,14 +33,14 @@ export function ChapterMap() {
         const inGroup = chapters.filter((c) => c.n >= group.from && c.n < until);
         return (
           <section key={group.label} aria-labelledby={`group-${group.from}`} className="mt-12">
-            <h2 id={`group-${group.from}`} className="border-b border-ink pb-2 text-sm font-semibold text-muted">
+            <h2 id={`group-${group.from}`} className="border-b border-ink pb-2 text-sm font-semibold text-ink-2">
               {group.label}
             </h2>
             <ol className="grid gap-x-12 md:grid-cols-2 xl:grid-cols-3">
               {inGroup.map((c) => (
                 <li key={c.n} id={`chapter-${c.n}`} className="scroll-mt-6 border-b border-rule py-5">
-                  <h3 className="flex items-baseline gap-3 font-serif text-xl font-semibold leading-tight">
-                    <span className="font-mono text-base font-normal text-muted">{c.n}</span>
+                  <h3 className="flex items-baseline gap-3 font-head text-xl font-semibold leading-tight">
+                    <span className="font-code text-base font-normal text-ink-2">{c.n}</span>
                     {c.name}
                   </h3>
                   <ol className="mt-2 pl-7" aria-label={`Lessons in ${c.name}`}>
@@ -56,7 +56,7 @@ export function ChapterMap() {
                           >
                             <span className="group-hover:underline">{l.title}</span>
                             {done && (
-                              <span className="inline-flex shrink-0 items-center text-good">
+                              <span className="inline-flex shrink-0 items-center text-green">
                                 <Check size={16} strokeWidth={3} aria-hidden />
                                 <span className="sr-only">done</span>
                               </span>
@@ -84,10 +84,10 @@ function ClearProgress() {
   const [stage, setStage] = useState<"idle" | "confirm" | "cleared">("idle");
   return (
     <section aria-labelledby="clear-progress" className="mt-16 max-w-[720px]">
-      <h2 id="clear-progress" className="font-serif text-xl font-semibold">
+      <h2 id="clear-progress" className="font-head text-xl font-semibold">
         Your saved progress
       </h2>
-      <p className="mt-1 text-[15px] leading-relaxed text-muted">Progress is kept in this browser only.</p>
+      <p className="mt-1 text-[15px] leading-relaxed text-ink-2">Progress is kept in this browser only.</p>
       {stage === "confirm" ? (
         <div role="alertdialog" aria-labelledby="clear-confirm" className="mt-3">
           <p id="clear-confirm" className="text-base font-semibold">

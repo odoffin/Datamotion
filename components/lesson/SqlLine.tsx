@@ -19,7 +19,7 @@ export function sqlParts(sql: string): { text: string; className?: string }[] {
 export function SqlLine({ sql }: { sql: string }) {
   const parts = sqlParts(sql);
   return (
-    <code className="block whitespace-pre-wrap break-words font-mono text-[15px] text-ink">
+    <code className="block whitespace-pre-wrap break-words font-code text-[15px] text-ink">
       {parts.map((p, i) => (
         <span key={i} className={p.className}>
           {p.text}

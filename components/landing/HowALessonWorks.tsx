@@ -10,10 +10,10 @@ const STEPS = [
 export function HowALessonWorks() {
   return (
     <section id="how" aria-labelledby="how-title" className={`${WRAP} scroll-mt-6 pb-16`}>
-      <h2 id="how-title" className="min-w-0 font-serif [overflow-wrap:break-word] text-[clamp(2rem,1.5rem+1.5vw,2.5rem)] font-bold tracking-[-0.01em]">
+      <h2 id="how-title" className="min-w-0 font-head [overflow-wrap:break-word] text-[clamp(2rem,1.5rem+1.5vw,2.5rem)] font-bold tracking-[-0.01em]">
         How a lesson works
       </h2>
-      <ol className="mt-6 max-w-[40em] list-decimal space-y-2.5 pl-6 text-lg leading-relaxed marker:font-mono marker:text-muted">
+      <ol className="mt-6 max-w-[40em] list-decimal space-y-2.5 pl-6 text-lg leading-relaxed marker:font-code marker:text-ink-2">
         {STEPS.map((s) => (
           <li key={s}>{s}</li>
         ))}

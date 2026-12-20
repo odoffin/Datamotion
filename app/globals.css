@@ -1,62 +1,96 @@
 @import "tailwindcss";
 
-/* The Ledger tokens (DESIGN.md). The only place literal colours may appear. */
+/* Case File tokens (DESIGN.md section 3). The only place literal colours may appear.
+   The desk is the only thing the theme changes; the paper stays paper. */
 :root {
-  --paper: #f3ede0;
-  --sheet: #fbf8f1;
-  --ink: #1d1b16;
-  --ink-strong: #000000;
-  --muted: #625d50;
-  --rule: #d9d1bc;
-  --margin: #d98b83;
-  --pen: #c2362b;
-  --good: #2b6648;
-  --key: #1f4e79;
-  --num: #8a5a00;
-  /* A highlighter pen: what a step reads or keeps, spotlighted in Watch it run. */
-  --marker: #f4e19a;
-  --marker-soft: #faf0c8;
-
-  --shadow-slip: 6px 6px 0 var(--ink);
-  --hover-wash: color-mix(in srgb, var(--ink) 5%, transparent);
+  --desk: #cbc2b2;
+  --desk-ink: #2a251e;
+  --paper: #ece2c9;
+  --card: #f6f0e1;
+  --tab: #cdb88c;
+  --ink: #2a251e;
+  --ink-hover: #3b342a;
+  --ink-2: #5e5444;
+  --rule: rgba(42, 37, 30, 0.24);
+  --red: #9a2f25;
+  --green: #2f5a34;
+  --key: #23466b;
+  --num: #7a4a10;
+  /* Watch it run's highlighter: the tab colour, full for what a step reads, faint for the rows it keeps. */
+  --marker: var(--tab);
+  --marker-soft: color-mix(in srgb, var(--tab) 35%, var(--card));
+  --hover-wash: color-mix(in srgb, var(--ink) 6%, transparent);
+  --selection: #d9c69b;
+  --sheet-shadow: 0 1px 2px rgba(40, 30, 15, 0.18), 0 10px 28px -12px rgba(40, 30, 15, 0.35);
 
   color-scheme: light;
 }
 
+[data-theme="dark"] {
+  --desk: #161412;
+  --desk-ink: #ece2c9;
+  --sheet-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 32px -12px rgba(0, 0, 0, 0.7);
+}
+
 @theme inline {
+  --color-desk: var(--desk);
+  --color-desk-ink: var(--desk-ink);
   --color-paper: var(--paper);
-  --color-sheet: var(--sheet);
+  --color-card: var(--card);
+  --color-tab: var(--tab);
   --color-ink: var(--ink);
-  --color-ink-strong: var(--ink-strong);
-  --color-muted: var(--muted);
+  --color-ink-hover: var(--ink-hover);
+  --color-ink-2: var(--ink-2);
   --color-rule: var(--rule);
-  --color-margin: var(--margin);
-  --color-pen: var(--pen);
-  --color-good: var(--good);
+  --color-red: var(--red);
+  --color-green: var(--green);
   --color-key: var(--key);
   --color-num: var(--num);
   --color-wash: var(--hover-wash);
   --color-marker: var(--marker);
   --color-marker-soft: var(--marker-soft);
 
-  --shadow-slip: var(--shadow-slip);
+  --shadow-sheet: var(--sheet-shadow);
+  --radius-sheet: 3px;
+  --radius-card: 2px;
   --radius-btn: 2px;
 
-  --font-serif: var(--font-fraunces), Georgia, serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
-  --font-hand: var(--font-caveat), cursive;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-head: var(--font-rokkitt), Georgia, serif;
+  --font-read: var(--font-aleo), Georgia, serif;
+  --font-code: var(--font-courier-prime), "Courier New", monospace;
+  --font-stamp: var(--font-special-elite), "Courier New", monospace;
+  --font-hand: var(--font-homemade-apple), cursive;
+  /* Tailwind's own names point at the same faces, so nothing falls back to a system font. */
+  --font-sans: var(--font-aleo), Georgia, serif;
+  --font-serif: var(--font-rokkitt), Georgia, serif;
+  --font-mono: var(--font-courier-prime), "Courier New", monospace;
 }
 
 body {
-  background: var(--paper);
+  background: var(--desk);
+  color: var(--desk-ink);
+}
+
+::selection {
+  background: var(--selection);
   color: var(--ink);
 }
 
+/* Focus: 2px ink, 2px offset; on the desk the ring takes the desk's ink. */
 :focus-visible {
   outline: 2px solid var(--ink);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
+.on-desk :focus-visible {
+  outline-color: var(--desk-ink);
+}
+
+/* The SOLVED stamp: the only authored motion (DESIGN.md section 5). */
+@keyframes stamp {
+  from { transform: rotate(-4deg) scale(1.15); opacity: 0; }
+  to { transform: rotate(-4deg) scale(1); opacity: 1; }
+}
+.stamp-in { animation: stamp 180ms ease-out both; }
 
 /* Motion (DESIGN.md). Opacity and transform only, plus the slip's fade. */
 @keyframes rise {
@@ -91,19 +125,19 @@ body {
 
 /* The red-pen circle round a wrong token. */
 .pen-circle {
-  color: var(--pen);
-  outline: 2px solid var(--pen);
+  color: var(--red);
+  outline: 2px solid var(--red);
   outline-offset: 5px;
   border-radius: 50%;
 }
 .pen-circle-box {
-  outline: 2px solid var(--pen);
+  outline: 2px solid var(--red);
   outline-offset: 5px;
   border-radius: 1.75rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise, .shake-a, .shake-b, .step-row-in { animation: none; }
+  .rise, .shake-a, .shake-b, .step-row-in, .stamp-in { animation: none; }
 }
 
 /* ------------------------------------------------------------------------
@@ -152,7 +186,7 @@ body {
 }
 @keyframes demo-appear { from { opacity: 0; } }
 .demo-struck {
-  text-decoration: line-through 2px var(--pen);
+  text-decoration: line-through 2px var(--red);
   opacity: 0.55;
   animation: demo-strike 0.3s ease-out both;
   animation-delay: calc(var(--verdicts-at, 0s) + var(--i, 0) * 0.15s);

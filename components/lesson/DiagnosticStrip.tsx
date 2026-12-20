@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { MarginNote } from "@/components/ledger";
+import { PenNote } from "@/components/paper";
 import type { Diagnosis } from "@/engine/check";
 import type { Token } from "@/engine/lex";
 
@@ -20,7 +20,7 @@ interface DiagnosticStripProps {
 
 /**
  * The learner's tokens in mono with the wrong one circled in red pen, shaken
- * once, and a Caveat note directly underneath saying what was expected.
+ * once, and a handwritten red-pen note directly underneath saying what was expected.
  */
 export function DiagnosticStrip({ diagnosis, attempt, stale = false }: DiagnosticStripProps) {
   const { tokens, index, note, message, hint } = diagnosis;
@@ -46,16 +46,16 @@ export function DiagnosticStrip({ diagnosis, attempt, stale = false }: Diagnosti
 
   const badText = missingAtEnd ? "the end of the query" : whole ? "the whole query" : `"${tokens[index]?.text ?? ""}"`;
   const noteEl = (
-    <MarginNote
-      className={`pointer-events-none absolute top-full mt-[14px] whitespace-nowrap text-2xl ${alignRight ? "right-0" : "left-0"}`}
+    <PenNote
+      className={`pointer-events-none absolute top-full mt-[14px] whitespace-nowrap ${alignRight ? "right-0" : "left-0"}`}
     >
       {note}
-    </MarginNote>
+    </PenNote>
   );
 
   return (
     <div className="mt-6">
-      {stale && <p className="mb-1 text-sm text-muted">From your last run. Run again to check your changes.</p>}
+      {stale && <p className="mb-1 text-sm text-ink-2">From your last run. Run again to check your changes.</p>}
       <div role="alert">
         <p className="sr-only">
           The red pen circles {badText}: {note}.
@@ -63,7 +63,7 @@ export function DiagnosticStrip({ diagnosis, attempt, stale = false }: Diagnosti
         <div
           ref={strip}
           aria-hidden
-          className={`relative flex min-h-12 flex-wrap gap-x-3.5 gap-y-14 pt-2 font-mono text-[clamp(17px,2.4vw,21px)] leading-snug ${
+          className={`relative flex min-h-12 flex-wrap gap-x-3.5 gap-y-14 pt-2 font-code text-[clamp(17px,2.4vw,21px)] leading-snug ${
             whole ? `pen-circle-box mb-3 px-3 pb-2 ${shake}` : "pb-14"
           }`}
         >
@@ -82,13 +82,13 @@ export function DiagnosticStrip({ diagnosis, attempt, stale = false }: Diagnosti
           ))}
         </div>
         {whole && (
-          <MarginNote aria-hidden className="mb-4 block text-2xl">
+          <PenNote aria-hidden className="mb-4 block">
             {note}
-          </MarginNote>
+          </PenNote>
         )}
         <p className="text-base leading-relaxed">{message}</p>
       </div>
-      {hint && <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{hint}</p>}
+      {hint && <p className="mt-1.5 text-[15px] leading-relaxed text-ink-2">{hint}</p>}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Header } from "@/components/ledger";
-import { StorageNotice } from "@/components/ledger/StorageNotice";
+import { Header } from "@/components/paper";
+import { StorageNotice } from "@/components/paper/StorageNotice";
 
 /** The app pages (map, quiz, lessons) share the Ledger header. The landing page has its own. */
 export default function AppLayout({ children }: { children: ReactNode }) {
