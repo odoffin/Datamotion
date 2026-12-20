@@ -46,7 +46,7 @@ function stripErrorPrefix(msg: string): string {
  */
 export async function parseCheck(sql: string, runner: QueryRunner): Promise<ParseResult> {
   if (sql.trim().replace(/;\s*$/, "").trim() === "") {
-    return { kind: "empty", message: "Write a query on the slip first." };
+    return { kind: "empty", message: "Write a query in the editor first." };
   }
   const res = await runner.run(`SELECT json_serialize_sql(${sqlString(sql)})`);
   if (res.error) return { kind: "runtime", message: stripErrorPrefix(res.error) };
@@ -262,7 +262,7 @@ export function diagnose(sql: string, error: SqlError, opts: LocateOptions = {})
       : `The symbol ${quote(tok)} should be "${want}".`;
     hint = kw
       ? "Check the spelling letter by letter."
-      : "Change it to match the table and column names under the slip, then run again.";
+      : "Change it to match a table or column name in the Tables list, then run again.";
   } else if (note.endsWith(" next")) {
     message = `The query stops early. It needs "${note.slice(9, -5)}" next.`;
     hint = "Every comparison needs a value on both sides.";
@@ -274,13 +274,13 @@ export function diagnose(sql: string, error: SqlError, opts: LocateOptions = {})
     hint = "Delete it and run again.";
   } else if (missingCol) {
     message = `There is no column called ${missingCol}.${cand ? ` Did you mean ${cand}?` : ""}`;
-    hint = "Use one of the column names listed under the slip.";
+    hint = "Use one of the column names in the Tables list.";
   } else if (missingTable) {
     const tables = opts.tables ?? [];
     message = `There is no table called ${missingTable}.${cand ? ` Did you mean ${cand}?` : ""}`;
     hint = tables.length
       ? `The tables that exist are ${listWords(tables)}.`
-      : "Use the table name shown under the slip.";
+      : "Use a table name from the Tables list.";
   } else if (index >= tokens.length) {
     message = "The query stops before it is finished.";
     hint = COMPARE_HINT;

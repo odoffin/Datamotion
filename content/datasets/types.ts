@@ -6,6 +6,8 @@ export type ValueOf<T extends ColumnType> = (T extends "INTEGER" | "DOUBLE" ? nu
 export interface ColumnDef<T extends ColumnType = ColumnType> {
   readonly name: string;
   readonly type: T;
+  /** The column this one points at, as "table.column" (a foreign key), e.g. "customers.id". */
+  readonly references?: string;
 }
 
 export interface TableDef<

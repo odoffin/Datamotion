@@ -1,8 +1,8 @@
 import { lex, type Token } from "@/engine/lex";
 
-const COLOUR: Partial<Record<Token["kind"], string>> = { keyword: "text-key font-medium", number: "text-num" };
+const COLOUR: Partial<Record<Token["kind"], string>> = { keyword: "text-key font-bold", number: "text-num", string: "text-num" };
 
-/** SQL split into coloured runs (keywords --key, numbers --num), spacing kept. */
+/** SQL split into coloured runs (keywords --key, numbers and strings --num), spacing kept. */
 export function sqlParts(sql: string): { text: string; className?: string }[] {
   const parts: { text: string; className?: string }[] = [];
   let at = 0;
@@ -15,7 +15,7 @@ export function sqlParts(sql: string): { text: string; className?: string }[] {
   return parts;
 }
 
-/** A read-only line of SQL in the Ledger colours, keeping the learner's spacing. */
+/** A read-only line of SQL in the Case File colours, keeping the learner's spacing. */
 export function SqlLine({ sql }: { sql: string }) {
   const parts = sqlParts(sql);
   return (

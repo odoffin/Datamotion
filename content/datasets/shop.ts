@@ -56,8 +56,8 @@ const orders = defineTable({
   name: "orders",
   columns: [
     { name: "id", type: "INTEGER" },
-    { name: "customer_id", type: "INTEGER" },
-    { name: "product_id", type: "INTEGER" },
+    { name: "customer_id", type: "INTEGER", references: "customers.id" },
+    { name: "product_id", type: "INTEGER", references: "products.id" },
     { name: "amount", type: "DOUBLE" },
     { name: "order_date", type: "DATE" },
   ],
@@ -111,7 +111,7 @@ const reviews = defineTable({
   name: "reviews",
   columns: [
     { name: "id", type: "INTEGER" },
-    { name: "product_id", type: "INTEGER" },
+    { name: "product_id", type: "INTEGER", references: "products.id" },
     { name: "rating", type: "INTEGER" },
     { name: "comment", type: "VARCHAR" },
     { name: "review_date", type: "DATE" },
@@ -140,7 +140,7 @@ const employees = defineTable({
     { name: "id", type: "INTEGER" },
     { name: "name", type: "VARCHAR" },
     { name: "role", type: "VARCHAR" },
-    { name: "manager_id", type: "INTEGER" },
+    { name: "manager_id", type: "INTEGER", references: "employees.id" },
     { name: "city", type: "VARCHAR" },
   ],
   rows: [

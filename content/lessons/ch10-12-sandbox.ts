@@ -301,7 +301,7 @@ export const realWorld = [
     id: "capstone",
     title: "Capstone: a real report",
     concepts: ["JOIN", "GROUP BY", "HAVING", "ORDER BY"],
-    headline: "Put it all together, from an empty slip.",
+    headline: "Put it all together, from an empty editor.",
     scene: "aggregate",
     explanation: {
       short: "Each customer's total spend, only the big spenders, biggest first. You have used every piece already: JOIN, SUM, GROUP BY, HAVING and ORDER BY.",
@@ -318,7 +318,7 @@ export const realWorld = [
       compare: "rows-ordered",
     },
     starterSql: "",
-    task: "Write this one yourself, from an empty slip. The hints help one step at a time.",
+    task: "Write this one yourself, from an empty editor. The hints help one step at a time.",
     hints: [
       "Start with FROM orders JOIN customers ON the customer's id.",
       "GROUP BY the customer's name and add up the amounts with SUM(amount) AS total.",

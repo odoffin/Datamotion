@@ -13,14 +13,14 @@ export const foundations = [
       long: [
         "Read the query left to right. SELECT says you want data back. The star means every column. FROM names the table to read.",
         "The database answers with a result: a new grid built from the table. Asking never changes the table itself.",
-        "Table names must match the database exactly. The shop has five tables: customers, products, orders, reviews and employees. The table under the slip shows what the lesson's table holds.",
+        "Table names must match the database exactly. The shop has five tables: customers, products, orders, reviews and employees. The Tables list shows what the lesson's table holds.",
         "Notice the layout: SELECT on one line, FROM on the next, keywords in capitals. That is how professionals write SQL, so every query here is laid out that way. The database does not mind either way, but people reading your query will.",
       ],
     },
     table: "products",
     goal: { description: "Show every row and every column of the products table.", referenceSql: "SELECT * FROM products" },
     starterSql: "SELECT * FROM product",
-    task: "The table name on the slip is misspelt. Run it, read what the database suggests, and fix the name.",
+    task: "The table name in the query is misspelt. Run it, read what the database suggests, and fix the name.",
     hints: ["The database lists the tables it knows. Which one is close to what you typed?", "The tables here have plural names: one table holds many products."],
   }),
   lesson({

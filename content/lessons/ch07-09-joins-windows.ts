@@ -23,7 +23,7 @@ export const joins = [
     },
     starterSql: "SELECT orders.id, customers.name, orders.amount FROM orders JOIN customers ON orders.customer_id = customers.customer_id",
     task: "The ON condition names a column that does not exist. Run it and fix the column.",
-    hints: ["Tables in this lesson, under the slip, lists the columns. What is the customer's key called in customers?", "customers has id, not customer_id."],
+    hints: ["The Tables list shows the columns. What is the customer's key called in customers?", "customers has id, not customer_id."],
   }),
   lesson({
     id: "left-join",

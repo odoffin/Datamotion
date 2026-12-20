@@ -26,7 +26,7 @@ export const filterLesson: LessonDefinition = {
   },
   starterSql: "SELECT * FORM orders WHERE amount > 50",
   hints: [
-    "Read the slip word by word. Is every keyword spelled right?",
+    "Read the query word by word. Is every keyword spelled right?",
     "Greater than 50 means 50 itself does not count.",
   ],
 };

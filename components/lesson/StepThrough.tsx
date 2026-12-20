@@ -321,7 +321,7 @@ function legend(step: ExplainStep, display: Display, tableName: string | null): 
 
 interface StepThroughProps {
   explained: { sql: string; explanation: Explanation } | null;
-  /** The text on the slip now; when it differs, the panel says which run it shows. */
+  /** The text in the editor now; when it differs, the panel says which run it shows. */
   sql: string;
   /** What to say before there is a run to show. */
   empty: string;

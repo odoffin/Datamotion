@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Desktop with room to spare: the lesson's work sheet stays in view. */
+@custom-variant tall-desk (@media (min-width: 1024px) and (min-height: 760px));
+
 /* Case File tokens (DESIGN.md section 3). The only place literal colours may appear.
    The desk is the only thing the theme changes; the paper stays paper. */
 :root {
@@ -86,6 +89,17 @@ body {
 }
 
 /* The SOLVED stamp: the only authored motion (DESIGN.md section 5). */
+.stamp {
+  display: inline-block;
+  transform: rotate(-4deg);
+  border: 3px solid var(--green);
+  padding: 8px 16px 6px;
+  color: var(--green);
+  font-family: var(--font-special-elite), "Courier New", monospace;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+}
 @keyframes stamp {
   from { transform: rotate(-4deg) scale(1.15); opacity: 0; }
   to { transform: rotate(-4deg) scale(1); opacity: 1; }

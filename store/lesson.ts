@@ -7,11 +7,9 @@ import { lex } from "@/engine/lex";
 import { explainSql, type Explanation } from "@/engine/explain";
 import { formatSql } from "@/engine/format";
 import { checkSandboxAnswer } from "@/engine/sandbox";
-import { idleScene, tableScene, type FilterScene } from "@/engine/scenes/filter";
-import { quoteIdent } from "@/engine/sql";
-import { friendlyError } from "@/engine/sql-guard";
 import { checkerRunner, engineRunner, loadDataset, prepareChecker, readOnlyRunner, sandboxExec, type RunQueryResult } from "@/lib/engine/db";
 import { completionFor, nextHintCount, type Completion } from "@/lib/lesson-status";
+import { sandboxTables, type LessonTable } from "@/lib/lesson-tables";
 import { whenProgressReady } from "@/store/progress";
 
 export type Status = "booting" | "preparing-checker" | "ready" | "running" | "error";
@@ -46,8 +44,8 @@ interface LessonState {
   answerShown: boolean;
   /** Set on approval: mastered, or revealed if the answer had been shown. */
   completion: Completion | null;
-  /** The lesson's table before anything ran, shown under the slip until the first result. */
-  idle: FilterScene | null;
+  /** Sandbox lessons: the tables on a fresh copy before the statement runs. Other lessons read theirs from the content. */
+  sandboxTables: LessonTable[] | null;
   /** The learner's own rows from DuckDB, whenever their query ran. */
   result: RunQueryResult | null;
   /** Watch it run: the last query that ran, read back in run order. */
@@ -58,7 +56,7 @@ interface LessonState {
   run: () => Promise<Outcome>;
   showHint: () => void;
   showAnswer: () => void;
-  /** Do it again: the starter slip back, the verdicts cleared. The lesson stays done. */
+  /** Do it again: the starter query back, the verdicts cleared. The lesson stays done. */
   redo: () => void;
 }
 
@@ -68,17 +66,7 @@ export function lessonIdentifiers(lesson: LessonDefinition): string[] {
   return [...datasetIdentifiers(datasets[lesson.datasetId]), ...own];
 }
 
-/** Sandbox lessons: the lesson's table on a fresh copy, before any change (or a note that it does not exist yet). */
-async function sandboxIdle(lesson: LessonDefinition): Promise<FilterScene> {
-  const ran = await sandboxExec({ setup: lesson.sandbox?.setup }, [
-    { text: `SELECT * FROM ${quoteIdent(lesson.table)}`, start: 0 },
-  ]);
-  return ran.ok && !ran.result.error
-    ? tableScene(lesson.table, "", ran.result, `The ${lesson.table} table before your change.`, null, lesson.sandbox?.focus)
-    : tableScene(lesson.table, "", { columns: [], rows: [] }, `There is no ${lesson.table} table yet: your statement creates it.`, null);
-}
-
-/** The slip starts in the house style: one clause per line, keywords in capitals. */
+/** The editor starts in the house style: one clause per line, keywords in capitals. */
 export function starterText(lesson: LessonDefinition): string {
   return formatSql(lesson.starterSql, lessonIdentifiers(lesson));
 }
@@ -110,7 +98,7 @@ export const useLesson = create<LessonState>()((set, get) => {
     hintsShown: 0,
     answerShown: false,
     completion: null,
-    idle: null,
+    sandboxTables: null,
     result: null,
     explained: null,
 
@@ -128,7 +116,7 @@ export const useLesson = create<LessonState>()((set, get) => {
           hintsShown: 0,
           answerShown: false,
           completion: null,
-          idle: null,
+          sandboxTables: null,
           result: null,
           explained: null,
         });
@@ -140,21 +128,13 @@ export const useLesson = create<LessonState>()((set, get) => {
       }
       // Sandbox lessons check by running on a fresh copy, so they do not wait for the checker.
       if (lesson.sandbox) {
-        if (!get().idle) {
-          set({ idle: await sandboxIdle(lesson) });
+        if (!get().sandboxTables) {
+          set({ sandboxTables: await sandboxTables(lesson, sandboxExec) });
         }
         set({ status: "ready", checkerReady: true });
         return;
       }
-      // Draw the table straight away; the checker may take up to 12 seconds.
-      if (!get().idle) {
-        const plain = await idleScene(engineRunner, lesson.table);
-        if (!plain.ok) {
-          set({ status: "error", fatal: friendlyError(plain.error) });
-          return;
-        }
-        set({ idle: plain.value });
-      }
+      // The checker may take up to 12 seconds; the tables are already on the page.
       set({ status: "preparing-checker" });
       const loaded = await prepareChecker();
       set({ checkerReady: loaded.ok, status: "ready" });
@@ -196,7 +176,7 @@ export const useLesson = create<LessonState>()((set, get) => {
       };
 
       if (sql.trim().replace(/;\s*$/, "").trim() === "") {
-        return fail({ kind: "diagnostic", diagnosis: diagnose(sql, { kind: "empty", message: "Write a query on the slip first." }, opts) });
+        return fail({ kind: "diagnostic", diagnosis: diagnose(sql, { kind: "empty", message: "Write a query in the editor first." }, opts) });
       }
       if (lesson.sandbox) {
         const check = await checkSandboxAnswer(sql, { goal: lesson.goal, hints: lesson.hints, sandbox: lesson.sandbox }, sandboxExec);

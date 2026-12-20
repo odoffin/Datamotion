@@ -41,9 +41,9 @@ export interface LessonDefinition {
   table: string;
   /** What the learner's query must return. Checked by result, not by text. */
   goal: LessonGoal;
-  /** What the slip starts with (may contain a deliberate mistake). */
+  /** What the editor starts with (may contain a deliberate mistake). */
   starterSql: string;
-  /** "Your turn" line on the slip: what to do with the starter query. Defaults to fixing a typo. */
+  /** The line under the task: what to do with the starter query. Defaults to fixing a typo. */
   task?: string;
   /**
    * Lessons that change data run in the scratch sandbox: each attempt runs on a
